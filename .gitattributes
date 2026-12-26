@@ -5,6 +5,8 @@
 *.md text eol=lf
 *.css text eol=lf
 *.js text eol=lf
+CV/jakes-format/build.sh text eol=lf
+CV/jakes-format/build.cmd text eol=crlf
 
 # Jekyll related files
 *.yml text eol=lf

@@ -1,0 +1,170 @@
+% Jake's Resume, MIT License
+% Author: Jake Gutierrez, based on https://github.com/sb2nov/resume
+% Adapted from LimHyungTae/Awesome-PhD-CV, jakes-format/resume.tex
+% https://github.com/LimHyungTae/Awesome-PhD-CV/tree/01c4a6773b6e6b96c5029bf533a52a79326d1888/jakes-format
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[margin=0.63in,footskip=21pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\scshape Seongwon Jang}
+\fancyfoot[R]{\footnotesize\thepage}
+
+\urlstyle{same}
+\linespread{1.16}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}
+  {\vspace{-4pt}\scshape\raggedright\large}
+  {}{0em}{}[\titlerule \vspace{-2pt}]
+
+\newcommand{\resumeItem}[1]{\item\small{#1}}
+
+\newcommand{\resumeSubheading}[4]{
+  \item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{\small #3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-4pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+  \item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \small #1 & \textit{\small #2} \\
+  \end{tabular*}\vspace{-4pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{0pt}}
+
+\begin{document}
+
+\begin{center}
+  \textbf{\LARGE Seongwon Jang} \\ \vspace{2pt}
+  \small Robotics Perception Engineer specializing in 3D vision, camera-LiDAR fusion, and bimanual manipulation. \\
+  \footnotesize Gwangju-si, South Korea $|$
+  010-7106-7147 $|$
+  \href{mailto:jungseonglian@gmail.com}{\underline{jungseonglian@gmail.com}} $|$
+  \href{https://github.com/JungSeong}{\underline{GitHub}} $|$
+  \href{https://www.linkedin.com/in/seongwonjang/}{\underline{LinkedIn}} $|$
+  \href{https://huggingface.co/JungSeong2}{\underline{Hugging Face}}
+\end{center}
+
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Physical AI \& Robotics SW Engineer, Agent Team}{Oct 19, 2026 - Present}
+    {Tommoro Robotics}{Seoul, South Korea}\\[5pt]
+  {\small\textbf{Bimanual Humanoid Robot with a VLA Model on a Korean-Developed NPU (KTR, NIPA)}}
+  \resumeItemListStart
+    \resumeItem{Achieved \textbf{100\% pick accuracy} and \textbf{100\% instruction-following accuracy} across \textbf{30 real-world trials} in which the robot selected and picked the requested product.}
+    \resumeItem{Ran the HABILIS BRAIN LIGHT ZERO vision-language-action (VLA) model on NVIDIA Jetson Orin and a MOBILINT NPU. End-to-end inference reached \textbf{3 FPS}, and the action head ran at \textbf{29.997 FPS}.}
+    \resumeItem{Completed a live demonstration of VLA-guided picking at \href{https://www.stcenter.or.kr/}{\underline{ST Center}} (Science and Technology Convention Center) in Seoul, South Korea.}
+    \resumeItem{Implemented a CONE-DA-based data auto-collector in ROS 2 for grasping, lifting, handover, and placement. It synchronized three camera streams with the robot clock and recorded \textbf{1,200 successful demonstrations} across three products and two subtasks (600 per subtask, 479,738 frames at 30 FPS).}
+    \resumeItem{Generated handover and placement trajectories in Isaac Sim by varying initial poses and checking wrist orientation and clearance around the box.}
+  \resumeItemListEnd
+
+  \resumeSubheading
+    {Research Intern}{Jul 2025 - Sep 2025}
+    {Ulsan National Institute of Science and Technology (UNIST)}{Ulsan, South Korea}
+  \resumeItemListStart
+    \resumeItem{Developed and benchmarked a parameter-efficient fine-tuning method for mixture-of-experts (MoE) models.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Selected Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading
+    {\href{https://github.com/Team-Physic/aic-physic}{\textbf{AI for Industry Challenge}} $|$ Team Leader}
+    {UR5e, ROS 2, Gazebo}
+  \resumeItemListStart
+    \resumeItem{Achieved a median 3D port localization error of \textbf{0.302 mm} (95th percentile 0.726 mm) across 167 successful triangulations by matching YOLO keypoints from three camera views.}
+    \resumeItem{Used a multi-view bilinear cross-attention model to align cables. Compared with the worst case tested, mean absolute error fell 21.3\% for position (XYZ) and 16.5\% for orientation (roll, pitch, yaw).}
+    \resumeItem{Built ROS 2 nodes in C++ and Python to vary lighting, port layouts and camera poses in Gazebo and upload simulated peg-in-hole datasets to Hugging Face.}
+  \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+\newpage
+\section{Selected Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading
+    {\href{https://github.com/Team-Physic/mobin}{\textbf{Mobin}} $|$ Individual Project}
+    {TurtleBot3 simulation, ROS 2, PCL}
+  \resumeItemListStart
+    \resumeItem{Cut missed detections from \textbf{570 to 3} by using LiDAR point counts to distinguish people from the background. On the same 997 frames with 635 ground-truth observations, F1 rose from 15.51\% to 91.07\% and IDF1 from 5.49\% to 42.22\%.}
+    \resumeItem{Built a ROS 2 tracker that associates camera detections with 3D LiDAR points, predicts motion with a Kalman filter and assigns person IDs using Mahalanobis gating and the Hungarian algorithm.}
+    \resumeItem{Filtered out LiDAR returns more than 5 cm behind the nearest point at each camera pixel. In an occlusion test, this removed six wall points while retaining all three points on the person.}
+  \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\href{https://github.com/addinedu-roscamp-4th/roscamp-repo-2}{\textbf{RoboDine}} $|$ Team Member}
+    {myCobot 280, Pinky, ROS 2}
+  \resumeItemListStart
+    \resumeItem{Reduced mean object localization error from \textbf{8.99 mm to 7.76 mm} across 10 trials against an ArUco reference by tuning YOLO pose estimation and applying solvePnP with calibrated camera intrinsics.}
+    \resumeItem{Combined monocular vision and 2D LiDAR in a ROS 2 node that stops the robot for moving obstacles within 30 cm and steers around stationary obstacles within 20 cm.}
+  \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\href{https://github.com/whyz-dev/structure-stability}{\textbf{Structural Stability Prediction}} $|$ Team Member}
+    {Vision Modeling, PyTorch}
+  \resumeItemListStart
+    \resumeItem{Reduced log loss by \textbf{48.2\%} relative to feature fusion using bidirectional cross-attention between front and top views.}
+    \resumeItem{Cut log loss by 86.3\% against the competition baseline using VideoMAE features and distillation regularization.}
+  \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Technical Skills}
+\resumeSubHeadingListStart
+  \small\item{
+    \makebox[0.245\textwidth][l]{\textbf{Programming and Tools}}%
+    C++, Python, PyTorch, Docker, Git, Ubuntu, DDS, shared memory \\
+    \makebox[0.245\textwidth][l]{\textbf{Robotics}}%
+    ROS 2 (Jazzy, Kilted), Isaac Sim, Gazebo, FK/IK, bimanual manipulation \\
+    \makebox[0.245\textwidth][l]{\textbf{Perception}}%
+    OpenCV, PCL, camera calibration, camera-LiDAR fusion, multi-object tracking \\
+    \makebox[0.245\textwidth][l]{\textbf{Computer Vision}}%
+    YOLO, 3D pose estimation, triangulation, RANSAC, VideoMAE, cross-attention \\
+    \makebox[0.245\textwidth][l]{\textbf{Robot Learning}}%
+    Vision-language-action models, imitation learning, CONE-DA \\
+    \makebox[0.245\textwidth][l]{\textbf{Edge AI}}%
+    NVIDIA Jetson Orin, MOBILINT NPU
+  }
+\resumeSubHeadingListEnd
+
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Sejong University}{Feb 2026}
+    {Bachelor's Degree in Electronic Information and Communication Engineering}{Seoul, South Korea}
+  \item\small GPA 4.02/4.5, Major GPA 4.13/4.5
+\resumeSubHeadingListEnd
+
+\section{Awards and Credentials}
+\resumeSubHeadingListStart
+  \small\item{
+    \textbf{Top Award}\quad ROS 2 and AI Bootcamp in Autonomous Driving and Robotic Manipulation (2025) \\
+    \textbf{Excellence Award}\quad IN-JEJU IoT Innovation Challenge (2024) \\
+    \textbf{Credentials}\quad Engineer Information Processing (Dec 2025) $|$ Korean Class 2 Regular Driver's License (Oct 2020) \\
+    \textbf{Languages}\quad Korean (native) $|$ English (OPIc IH, Mar 2026 and TOEIC 925, Jun 2025)
+  }
+\resumeSubHeadingListEnd
+
+\end{document}

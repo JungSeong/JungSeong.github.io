@@ -1,11 +1,30 @@
 {
-    "latex-workshop.latex.recipe.default": "pdflatex",
+    "latex-workshop.latex.recipe.default": "Build resume (Windows)",
+    "latex-workshop.latex.outDir": "%DIR%/..",
+    "latex-workshop.latex.auxDir": "%DIR%/build",
+    "latex-workshop.latex.jobname": "seongwon-resume",
+    "latex-workshop.latex.tools": [
+        {
+            "name": "resume-windows",
+            "command": "cmd.exe",
+            "args": ["/d", "/c", "build.cmd"],
+            "cwd": "%DIR%"
+        },
+        {
+            "name": "resume-posix",
+            "command": "sh",
+            "args": ["build.sh"],
+            "cwd": "%DIR%"
+        }
+    ],
     "latex-workshop.latex.recipes": [
         {
-            "name": "pdflatex",
-            "tools": [
-                "pdflatex"
-            ]
+            "name": "Build resume (Windows)",
+            "tools": ["resume-windows"]
+        },
+        {
+            "name": "Build resume (macOS and Linux)",
+            "tools": ["resume-posix"]
         }
     ]
 }

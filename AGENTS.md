@@ -58,6 +58,12 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+## 5. Resume maintenance
+
+Before editing the resume or its build process, read [CV/Resume_guidelines.md](CV/Resume_guidelines.md).
+Keep [CV/Resume.md](CV/Resume.md) and [CV/jakes-format/resume.tex](CV/jakes-format/resume.tex) in sync.
+Build and inspect [CV/seongwon-resume.pdf](CV/seongwon-resume.pdf) after content or layout changes.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

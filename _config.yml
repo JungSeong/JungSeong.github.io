@@ -287,6 +287,9 @@ defaults:
 # Exclude these files from production site
 exclude:
   - CHANGELOG.md
+  - CV/jakes-format/
+  - CV/Resume.md
+  - CV/Resume_guidelines.md
   - CNAME
   - Gemfile
   - Gemfile.lock
