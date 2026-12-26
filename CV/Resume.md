@@ -29,13 +29,13 @@ Ulsan National Institute of Science and Technology (UNIST) | Ulsan, South Korea
 - Used a multi-view bilinear cross-attention model to align cables. Compared with the worst case tested, mean absolute error fell 21.3% for position (XYZ) and 16.5% for orientation (roll, pitch, yaw).
 - Built ROS 2 nodes in C++ and Python to vary lighting, port layouts and camera poses in Gazebo and upload simulated peg-in-hole datasets to Hugging Face.
 
-## Selected Projects
-
 ### [Mobin](https://github.com/Team-Physic/mobin) | Individual Project | TurtleBot3 simulation, ROS 2, PCL
 
 - Cut missed detections from **570 to 3** by using LiDAR point counts to distinguish people from the background. On the same 997 frames with 635 ground-truth observations, F1 rose from 15.51% to 91.07% and IDF1 from 5.49% to 42.22%.
 - Built a ROS 2 tracker that associates camera detections with 3D LiDAR points, predicts motion with a Kalman filter and assigns person IDs using Mahalanobis gating and the Hungarian algorithm.
 - Filtered out LiDAR returns more than 5 cm behind the nearest point at each camera pixel. In an occlusion test, this removed six wall points while retaining all three points on the person.
+
+## Selected Projects
 
 ### [RoboDine](https://github.com/addinedu-roscamp-4th/roscamp-repo-2) | Team Member | myCobot 280, Pinky, ROS 2
 

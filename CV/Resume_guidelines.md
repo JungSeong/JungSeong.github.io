@@ -8,7 +8,7 @@
 
 1. **Header and Summary** — 이름, 전문 분야를 설명하는 한 문장, 연락처와 검증 가능한 프로필 링크를 둔다. 사진과 생년월일은 생략한다.
 2. **Experience** — Tommoro Robotics(서울)의 공식 직책, 팀, 입사일을 밝히고 다중 카메라 영상 처리, CONE-DA 기반 자동 수집, 시뮬레이션 구현을 설명한다. CONE-DA 기반 자동 수집기 구현, 카메라 동기화, 실물 시연 1,200회 수집 성과를 한 항목에 함께 쓴다. KTR·NIPA 양팔 휴머노이드 VLA 프로젝트의 실험 결과와 시연은 Tommoro Robotics 경력의 하위 항목으로만 기재한다. UNIST(울산) 인턴십에서는 MoE 파라미터 효율 미세조정 연구를 설명한다.
-3. **Selected Projects** — 1페이지에는 AI for Industry Challenge를 배치한다. 2페이지에는 Mobin, RoboDine, Structural Stability Prediction을 유지한다. 개인 기여와 프로젝트의 실험 결과를 구분한다. 공개 저장소만 연결하고 사내 저장소와 내부 문서 링크는 포함하지 않는다.
+3. **Selected Projects** — 1페이지에는 AI for Industry Challenge 바로 아래에 Mobin을 배치한다. 2페이지에는 RoboDine, Structural Stability Prediction을 유지한다. 개인 기여와 프로젝트의 실험 결과를 구분한다. 공개 저장소만 연결하고 사내 저장소와 내부 문서 링크는 포함하지 않는다.
 4. **Technical Skills** — 프로젝트에서 사용한 언어, 도구, 인식 알고리즘과 로봇 플랫폼을 중심으로 작성한다.
 5. **Education** — 세종대학교(서울), 학위, 전공, 졸업 시점, 전체 및 전공 GPA와 만점을 명시한다.
 6. **Awards and Credentials** — 직무 관련 수상, 자격증, 어학 성적과 취득 시점을 간결하게 정리한다.
