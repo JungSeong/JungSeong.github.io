@@ -29,7 +29,7 @@
       </button>
       <button id="language-toggle">한</button>
       <button id="dark-mode-toggle">☀</button>
-      {% if jekyll.environment == 'admin' and page.url == '/admin/editor/' %}
+      {% if jekyll.environment == 'admin' and page.url != '/admin/' %}
         <button type="button" class="account-action" id="logout" data-i18n data-en="Sign Out" data-ko="로그아웃">Sign Out</button>
       {% else %}
         {% assign login_url = '/admin/' | relative_url %}

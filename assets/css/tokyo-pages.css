@@ -106,7 +106,8 @@
 .modal-links { gap: 1.5rem; }
 
 /* Posts and Tech */
-.page-heading:has(.write-note:not([hidden])) { display: flex; align-items: center; justify-content: space-between; }
+.page-heading:has(.write-note:not([hidden])) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.private-notes:not([hidden]) { order: 1; margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; }
 .write-note[hidden] { display: none; }
 [data-post-file]:has(.post-actions) { position: relative; padding-right: 6rem; }
 .post-actions {
@@ -127,7 +128,7 @@
 }
 .post-actions > :is(:hover, :focus-visible) { background: var(--paper); border-color: currentColor; }
 .write-note, .archive-search, .archive-meta { display: flex; align-items: center; gap: .65rem; }
-.write-note { order: 1; border: 1px solid; padding: .35rem .8rem; box-shadow: 3px 3px var(--line); }
+.write-note { order: 2; border: 1px solid; padding: .35rem .8rem; box-shadow: 3px 3px var(--line); }
 .archive-search { padding: 0 .9rem; border: 1px solid var(--line); background: var(--panel); }
 .archive-search:focus-within { border-color: var(--accent); }
 .archive-search input { border: 0; outline: none; min-width: 0; flex: 1; height: 3rem; }

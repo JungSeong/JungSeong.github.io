@@ -34,12 +34,12 @@ function toBase64(value) {
   return btoa(raw);
 }
 
-export function validate(note) {
+export function validate(note, draft = false) {
   check(note && ['posts', 'tech', 'hobby'].includes(note.section));
   for (const [key, length] of Object.entries(limits)) {
     check(typeof note[key] === 'string' && note[key].length <= length);
   }
-  check(note.title.trim() && note.source.trim(), 400, 'Enter a title and body');
+  if (!draft) check(note.title.trim() && note.source.trim(), 400, 'Enter a title and body');
   check(Array.isArray(note.tags) && note.tags.length <= 60 &&
     note.tags.every(tag => typeof tag === 'string' && tag.trim() && tag.length <= 80));
   check(!/[{}<>]/.test(note.tags.join('')), 400, 'Invalid tag');

@@ -6,7 +6,7 @@ require 'jekyll'
 ENV['JEKYLL_ENV'] = 'admin'
 Dir.mktmpdir('blog-admin') do |temp|
   Jekyll::Site.new(Jekyll.configuration('destination' => temp, 'quiet' => true)).process
-  files = %w[admin/index.html admin/editor/index.html
+  files = %w[admin/index.html admin/editor/index.html admin/private/index.html
              assets/css/tokyo.css assets/css/tokyo-pages.css assets/css/tokyo-motion.css assets/css/editor.css
              assets/js/darkmode.js assets/js/language-toggle.js
              assets/editor/editor.js assets/editor/math.css assets/editor/licenses.txt

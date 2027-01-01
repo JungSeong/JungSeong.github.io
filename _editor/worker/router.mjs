@@ -15,13 +15,13 @@ async function route(request, env, send) {
     return login(url, cookies, env, send);
   }
 
-  const editor = path === '/admin/editor/' || path === '/admin/editor';
-  if (!editor && path !== '/admin/confirm/' && !path.startsWith('/api/')) {
+  const protectedPage = /^\/admin\/(editor|private)\/?$/.test(path);
+  if (!protectedPage && path !== '/admin/confirm/' && !path.startsWith('/api/')) {
     return redirect('https://jungseong.github.io' + path + url.search);
   }
   const session = currentSession(env, cookies);
   const token = session && await session.read();
-  if (editor) return token ? env.ASSETS.fetch(request) : redirect('/admin/');
+  if (protectedPage) return token ? env.ASSETS.fetch(request) : redirect('/admin/');
   if (path === '/admin/confirm/') {
     check(method === 'GET', 405);
     const back = blogUrl(url.searchParams.get('return_to'));
@@ -40,9 +40,10 @@ async function route(request, env, send) {
     const { commit, status } = await api('/pages/builds/latest');
     return Response.json({ commit, status });
   }
-  const match = path.match(/^\/api\/(posts|private-posts)(?:\/([^/]+))?$/);
+  const match = path.match(/^\/api\/(posts|private-posts|private-drafts)(?:\/([^/]+))?$/);
   check(match && ['GET', 'POST', 'PUT', 'DELETE'].includes(method), 404, 'Not found');
-  const isPrivate = match[1] === 'private-posts';
+  const isPrivate = match[1] !== 'posts';
+  const draft = match[1] === 'private-drafts';
   let name, body;
   try {
     name = match[2] && decodeURIComponent(match[2]);
@@ -61,10 +62,10 @@ async function route(request, env, send) {
       check(method === 'POST' ? !name : name && typeof body?.version === 'string');
       if (method !== 'DELETE') {
         check(body?.note?.private === true);
-        validate(body.note);
+        validate(body.note, draft);
       }
     }
-    const result = await env.PRIVATE_POSTS.getByName('owner').run(method, name, body);
+    const result = await env.PRIVATE_POSTS.getByName(draft ? 'drafts' : 'owner').run(method, name, body);
     if (method === 'GET') check(result, 404, 'Private post not found');
     check(result, 409, 'Private post changed or deleted. Reopen it before saving.');
     return Response.json(result);

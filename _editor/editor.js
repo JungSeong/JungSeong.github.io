@@ -23,7 +23,7 @@ const highlighting = HighlightStyle.define([
   { tag: [tags.url, tags.monospace, tags.link], color: 'var(--done)' },
   { tag: [tags.meta, tags.processingInstruction], color: 'var(--gold)' }
 ]);
-let draft, editor, timer, publisher, revision = 0, privateDirty = false;
+let draft, editor, timer, publisher, revision = 0, privateDirty = false, savingPrivate = false;
 
 function preview() {
   byId('preview-title').textContent = title.value;
@@ -48,12 +48,13 @@ function snapshot() {
 
 function addOption(note) {
   const label = note.section + ' / ' + (note.title || note.korean || localize('Untitled', '제목 없음'));
-  const option = new Option(label, note.id);
-  drafts.querySelector('[value="' + note.id + '"]')?.remove();
+  const option = note.private ? new Option('🔒 ' + label, 'private:' + note.id) : new Option(label, note.id);
+  drafts.querySelector('[value="' + option.value + '"]')?.remove();
   drafts.insertBefore(option, drafts.options[1] || null);
 }
 
 async function save() {
+  if (savingPrivate) return false;
   if (draft.private) return !privateDirty || confirm(localize('Discard unsaved private changes?', '저장하지 않은 비밀글 변경 내용을 버릴까요?'));
   clearTimeout(timer);
   timer = null;
@@ -81,18 +82,47 @@ async function save() {
   }
 }
 
+async function removeLocalDraft() {
+  await del(draft.id, store);
+  drafts.querySelector('[value="' + draft.id + '"]')?.remove();
+}
+
+async function savePrivateDraft() {
+  if (savingPrivate || document.querySelector('.composer').inert) return;
+  const { title, period, tags, source, section, images, pending, remote, privateDraft } = snapshot();
+  if (!title && !source && !period && !pending && !tags.length && !privateDraft) return;
+  const current = revision;
+  savingPrivate = true;
+  byId('save').disabled = byId('publish').disabled = byId('remove-post').disabled = byId('private-post').disabled = true;
+  status.textContent = localize('Saving…', '저장 중…');
+  try {
+    const note = { private: true, title, period, tags, source, section, images, pending, remote };
+    const path = '/api/private-drafts' + (privateDraft ? '/' + privateDraft.id : '');
+    draft.privateDraft = await publisher.api(path, privateDraft ? 'PUT' : 'POST', { note, version: privateDraft?.version });
+    if (!privateDraft && !remote) await removeLocalDraft();
+    addOption({ ...note, id: draft.privateDraft.id });
+    drafts.value = 'private:' + draft.privateDraft.id;
+    privateDirty = revision !== current;
+    status.textContent = privateDirty ? localize('Unsaved', '저장 필요') : localize('Private draft saved', '비밀글 임시 저장 완료');
+  } catch (error) {
+    status.textContent = localize('Draft not saved. ', '임시 저장 실패 · ') + error.message;
+  } finally {
+    savingPrivate = false;
+    byId('save').disabled = byId('publish').disabled = byId('remove-post').disabled = false;
+    byId('private-post').disabled = !!(draft.remote || draft.privateDraft);
+  }
+}
+
 async function privateSaved(remote) {
-  const firstSave = !draft.remote;
+  const firstSave = !draft.remote && !draft.privateDraft;
   draft.remote = remote;
+  delete draft.privateDraft;
+  drafts.value = '';
   privateDirty = false;
   publisher.show(remote, true);
   status.textContent = '';
   // A draft may have been autosaved locally before the author chose Private.
-  if (firstSave) {
-    await del(draft.id, store);
-    drafts.querySelector('[value="' + draft.id + '"]')?.remove();
-    drafts.value = '';
-  }
+  if (firstSave) await removeLocalDraft();
 }
 
 function displayTags() {
@@ -128,15 +158,15 @@ function load(note) {
   timer = null;
   privateDirty = false;
   draft = { id: crypto.randomUUID(), section: section.value, tags: [], images: {}, ...note };
-  publisher?.show(draft.remote, !!draft.private);
+  publisher?.show(draft.remote, !!draft.private, !!draft.privateDraft);
   draft.tags.forEach(rememberTag);
   section.value = draft.section;
-  drafts.value = note?.id || '';
+  drafts.value = draft.privateDraft ? 'private:' + draft.privateDraft.id : note?.id || '';
   title.value = draft.title || draft.korean || '';
   period.value = draft.period || '';
   tagInput.value = draft.pending || '';
   byId('template').hidden = draft.section !== 'tech';
-  status.textContent = note?.id ? localize('Draft restored', '초안 복구됨') : '';
+  status.textContent = note?.id || draft.privateDraft ? localize('Draft restored', '초안 복구됨') : '';
   displayTags();
   // Start a separate undo history for each draft.
   editor?.destroy();
@@ -238,7 +268,11 @@ tagInput.onkeydown = event => {
   commitTags();
 };
 tagInput.onchange = commitTags;
-byId('save').onclick = () => { commitTags(); save(); };
+byId('save').onclick = () => {
+  commitTags();
+  if (draft.private) savePrivateDraft();
+  else save();
+};
 byId('download').onclick = () => {
   commitTags();
   if (!title.value.trim()) { title.focus(); title.reportValidity(); return; }
@@ -248,8 +282,19 @@ byId('download').onclick = () => {
 byId('new').onclick = async () => { if (await save()) load(); };
 drafts.onchange = async () => {
   const id = drafts.value;
-  drafts.value = draft.id;
-  if (id && await save()) load(await get(id, store));
+  drafts.value = draft.privateDraft ? 'private:' + draft.privateDraft.id : draft.id;
+  if (!id || !await save()) return;
+  if (!id.startsWith('private:')) return load(await get(id, store));
+  const panel = document.querySelector('.composer');
+  panel.inert = true;
+  try {
+    const result = await publisher.api('/api/private-drafts/' + id.slice(8));
+    load({ ...result.note, private: true, privateDraft: { id: result.id, version: result.version } });
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    panel.inert = false;
+  }
 };
 byId('open').onclick = () => byId('local-file').click();
 byId('local-file').onchange = async event => {
@@ -266,12 +311,13 @@ byId('local-file').onchange = async event => {
 window.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
     event.preventDefault();
-    byId(draft.private ? 'publish' : 'save').click();
+    byId('save').click();
   }
 });
 window.addEventListener('languagechange', () => {
   preview();
-  if (draft.private) status.textContent = privateDirty ? localize('Unsaved', '저장 필요') : '';
+  if (draft.private) status.textContent = privateDirty ? localize('Unsaved', '저장 필요') :
+    draft.privateDraft ? localize('Private draft saved', '비밀글 임시 저장 완료') : '';
   else if (timer) status.textContent = localize('Saving…', '저장 중…');
   else if (drafts.value) status.textContent = localize('Saved locally', '이 기기에 저장됨');
 });
@@ -279,10 +325,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && tim
 
 async function start() {
   const requested = location.hash.slice(1);
-  const post = publisher && new URLSearchParams(location.search).get('edit');
+  const params = new URLSearchParams(location.search);
+  const post = publisher && params.get('edit');
+  const privatePost = publisher && params.get('private');
   if (['posts', 'tech', 'hobby'].includes(requested)) section.value = requested;
   load();
-  if (post) publisher.editPublic(post);
+  if (privatePost) publisher.editPrivate(privatePost);
+  else if (post) publisher.editPublic(post);
   try {
     const notes = (await values(store)).sort((a, b) => a.updated - b.updated);
     for (const note of notes) {
@@ -290,13 +339,17 @@ async function start() {
       note.tags.forEach(rememberTag);
     }
     const latest = notes.filter(note => !requested || note.section === requested).pop();
-    if (!post && latest && !revision) load(latest);
+    if (!post && !privatePost && latest && !revision) load(latest);
   } catch {
     status.textContent = localize('Local storage unavailable. Download a copy.', '저장소를 사용할 수 없습니다. 파일로 내려받으세요.');
   }
 }
 if (byId('publisher')) {
   publisher = setupPublishing({ snapshot, save, commitTags, load, localize, privateSaved });
+  publisher.api('/api/private-drafts').then(notes => {
+    for (const note of notes.reverse()) addOption({ ...note, private: true });
+  }).catch(error => { status.textContent = error.message; });
+  setInterval(() => { if (privateDirty) savePrivateDraft(); }, 120000);
   byId('private-post').onchange = event => {
     if (!event.target.checked && privateDirty && !confirm(localize(
       'Switch to a regular draft? It will be saved in this browser.',

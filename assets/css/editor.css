@@ -15,6 +15,10 @@
 #publisher #remove-post { color: var(--accent); }
 #publisher #commit-link { font-family: monospace; }
 .journal { max-width: 1600px; padding: 1.6rem 4vw; }
+.private-reader { max-width: 52rem; margin: 1.5rem auto; }
+.private-reader .draft-actions { justify-content: space-between; margin-bottom: 1.5rem; }
+.private-reader .post-period { margin-bottom: 1.5rem; }
+.private-reader .blog-post img { max-height: 75vh; object-fit: contain; }
 .composer h1 { position: static; font: 3rem/1 var(--pixel); }
 .composer h1:lang(ko) { font-size: 2rem; }
 .editor-header, .draft-actions, .draft-status, #draft-tags, .format-bar {
@@ -26,6 +30,8 @@
 .editor-header, .draft-status { justify-content: space-between; }
 .draft-status { font-size: .88rem; border-bottom: 1px solid var(--line); padding: 1rem 0; }
 #save-status { color: var(--done); }
+#save { color: var(--done); border-color: currentColor; }
+#save:disabled { opacity: .5; cursor: wait; }
 .composer :is(select, input, button) {
   padding: .4rem .75rem;
   font: inherit;

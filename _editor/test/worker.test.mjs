@@ -121,8 +121,17 @@ test('rejects external returns and only previews a deletion on GET', async () =>
   assert.equal((await f.request(confirm, 'POST', {})).status, 405);
 });
 
-test('private posts require an owner session, survive logout and never reach GitHub', async t => {
+function privateFixture(t) {
   const f = fixture();
+  const stores = new Map();
+  f.env.PRIVATE_POSTS = { getByName(name) {
+    if (!stores.has(name)) stores.set(name, privateStore(t));
+    return stores.get(name);
+  } };
+  return f;
+}
+
+function privateStore(t) {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
   db.exec(schema);
@@ -130,7 +139,39 @@ test('private posts require an owner session, survive logout and never reach Git
     const rows = db.prepare(query).all(...params);
     return { toArray: () => rows.map(row => ({ ...row })) };
   } };
-  f.env.PRIVATE_POSTS = { getByName: () => ({ run: (...args) => privatePosts(sql, ...args) }) };
+  return { run: (...args) => privatePosts(sql, ...args) };
+}
+
+test('private drafts can be incomplete and never overwrite saved posts', async t => {
+  const f = privateFixture(t);
+  const drafts = '/api/private-drafts';
+  const posts = '/api/private-posts';
+  const reader = '/admin/private/?section=posts';
+  assert.equal((await f.request(reader)).headers.get('location'), '/admin/');
+  assert.equal((await f.request(drafts)).status, 401);
+  await f.login();
+  assert.equal(await (await f.request(reader)).text(), 'editor');
+  const data = { note: { ...note, private: true } };
+  const original = await (await f.request(posts, 'POST', data)).json();
+  const partial = { note: { ...data.note, source: '', remote: original } };
+  assert.equal((await f.request(posts, 'POST', partial)).status, 400);
+  const { id, version } = await (await f.request(drafts, 'POST', partial)).json();
+  const url = drafts + '/' + id;
+  assert.deepEqual((await (await f.request(url)).json()).note, partial.note);
+  const change = { version, note: { ...data.note, title: '' } };
+  const saved = await (await f.request(url, 'PUT', change)).json();
+  assert.equal((await f.request(url, 'PUT', change)).status, 409);
+  assert.deepEqual((await (await f.request(posts + '/' + original.id)).json()).note, data.note);
+  assert.equal((await f.request(posts + '/' + id)).status, 404);
+  assert.equal((await f.request(url, 'DELETE', saved)).status, 200);
+  assert.deepEqual(await (await f.request(drafts)).json(), []);
+  await f.request('/api/logout', 'POST', {});
+  assert.equal((await f.request(drafts, 'POST', partial)).status, 401);
+  assert.equal(f.calls.length, 0);
+});
+
+test('private posts require an owner session, survive logout and never reach GitHub', async t => {
+  const f = privateFixture(t);
   const list = '/api/private-posts';
   const data = { note: { ...note, private: true, images: { 'image-12345678': 'data:image/png;base64,AAAA' } } };
   assert.equal((await f.request(list)).status, 401);
@@ -143,7 +184,9 @@ test('private posts require an owner session, survive logout and never reach Git
   assert.equal((await f.request(list, 'POST', data, 'https://other.example')).status, 403);
   const { id, version } = await (await f.request(list, 'POST', data)).json();
   const url = list + '/' + id;
-  assert.deepEqual(await (await f.request(list)).json(), [{ id, title: note.title }]);
+  const [summary] = await (await f.request(list)).json();
+  assert.ok(Number.isInteger(summary.updated));
+  assert.deepEqual(summary, { id, title: note.title, section: note.section, updated: summary.updated });
   await f.request('/api/logout', 'POST', {});
   for (const method of ['GET', 'PUT', 'DELETE']) assert.equal((await f.request(url, method)).status, 401);
   await f.login();

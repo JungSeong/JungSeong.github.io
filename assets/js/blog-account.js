@@ -58,6 +58,9 @@
     account.textContent = ko() ? account.dataset.ko : account.dataset.en;
     account.href = active ? action('/admin/confirm/', { action: 'logout' }) : action('/auth/login');
     if (write) {
+      const library = document.querySelector('.private-notes');
+      library.hidden = !active;
+      library.href = admin + '/admin/private/?section=' + write.hash.slice(1);
       write.hidden = !active && !localDraft;
       write.href = (active ? admin : '') + '/admin/editor/' + write.hash;
     }

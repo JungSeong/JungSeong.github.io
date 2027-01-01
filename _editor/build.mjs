@@ -12,6 +12,14 @@ const result = await build({
   target: 'es2020'
 });
 
+await build({
+  entryPoints: ['reader.js'],
+  outdir: '.admin/assets/editor',
+  bundle: true,
+  minify: true,
+  target: 'es2020'
+});
+
 // Embed the WOFF2 files so formulas also render in the offline preview.
 const dir = 'node_modules/katex/dist/';
 let css = await readFile(dir + 'katex.min.css', 'utf8');

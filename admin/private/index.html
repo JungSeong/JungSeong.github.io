@@ -1,0 +1,31 @@
+---
+layout: tokyo
+title: Private posts
+editor: true
+sitemap: false
+css:
+  - /assets/css/editor.css
+---
+{% if jekyll.environment == 'admin' %}
+<article class="page-content private-reader">
+  <div class="draft-actions">
+    <a id="back-to-posts" href="/posts/" data-i18n data-en="← Posts" data-ko="← 글 목록">← Posts</a>
+    <a id="edit-private" data-i18n data-en="Edit" data-ko="수정" hidden>Edit</a>
+  </div>
+  <header class="page-heading">
+    <p id="reader-section"></p>
+    <h1 id="reader-title" data-i18n data-en="Private posts" data-ko="비밀글">Private posts</h1>
+  </header>
+  <p id="reader-status" role="status">…</p>
+  <ul class="retro-list" id="private-list"></ul>
+  <div id="reader-content" hidden>
+    {% include post-period.html %}
+    <div class="blog-post"></div>
+    <p class="blog-tags"></p>
+  </div>
+</article>
+<link rel="stylesheet" href="/assets/editor/math.css">
+<script defer src="/assets/editor/reader.js"></script>
+{% else %}
+<a href="{{ '/admin/' | relative_url }}">← Blog Admin</a>
+{% endif %}

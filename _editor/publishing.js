@@ -29,15 +29,22 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
 
   function selectRemote(remote) {
     select.value = remote?.name || remote?.id || '';
-    edit.disabled = !select.value;
+    updateActions();
   }
 
-  function show(remote, isPrivate) {
+  function updateActions() {
+    edit.disabled = !select.value;
+    const read = field('read-private');
+    read.hidden = !select.value || select.value.endsWith('.md');
+    if (!read.hidden) read.href = '/admin/private/?id=' + encodeURIComponent(select.value);
+  }
+
+  function show(remote, isPrivate, hasDraft = false) {
     field('publisher-target').textContent = isPrivate ? 'JungSeong · Cloudflare' : 'JungSeong · master';
     field('private-post').checked = isPrivate;
-    field('private-post').disabled = !!remote;
+    field('private-post').disabled = !!remote || hasDraft;
     field('private-hint').hidden = !isPrivate;
-    for (const id of ['save', 'download', 'draft-hint']) field(id).hidden = isPrivate;
+    for (const id of ['download', 'draft-hint']) field(id).hidden = isPrivate;
     field('remote-name').textContent = remote?.name ? '_posts/' + remote.name : '';
     selectRemote(remote);
     publish.dataset.en = isPrivate ? 'Save privately' : remote ? 'Update' : 'Publish';
@@ -107,16 +114,14 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
     status.textContent = localize('Loaded from GitHub.', 'GitHub에서 불러왔습니다.');
   }
 
-  select.onchange = () => { edit.disabled = !select.value; };
-  edit.onclick = () => run(async () => {
-    if (!select.value.endsWith('.md')) {
-      const { id, version, note } = await api(privateUrl(select.value));
-      load({ ...note, private: true, remote: { id, version } });
-      status.textContent = localize('Private post loaded.', '비밀글을 불러왔습니다.');
-      return;
-    }
-    await editPublic(select.value);
-  });
+  async function editPrivate(key) {
+    const { id, version, note } = await api(privateUrl(key));
+    load({ ...note, private: true, remote: { id, version } });
+    status.textContent = localize('Private post loaded.', '비밀글을 불러왔습니다.');
+  }
+
+  select.onchange = updateActions;
+  edit.onclick = () => run(() => select.value.endsWith('.md') ? editPublic(select.value) : editPrivate(select.value));
 
   function submit(deleting) {
     commitTags();
@@ -138,6 +143,11 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
         if (deleting) load();
         else await privateSaved(result);
         status.textContent = deleting ? localize('Private post deleted.', '비밀글 삭제 완료') : localize('Saved privately.', '비밀글 저장 완료');
+        if (note.privateDraft) {
+          const { id, version } = note.privateDraft;
+          await api('/api/private-drafts/' + id, 'DELETE', { version });
+          field('drafts').querySelector('[value="private:' + id + '"]')?.remove();
+        }
         await list();
       }, true);
     }
@@ -176,5 +186,5 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
     }
   };
   list().catch(error => { status.textContent = error.message; });
-  return { show, editPublic: name => run(() => editPublic(name)) };
+  return { show, api, editPublic: name => run(() => editPublic(name)), editPrivate: id => run(() => editPrivate(id)) };
 }
