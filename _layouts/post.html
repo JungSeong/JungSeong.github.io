@@ -26,14 +26,19 @@ layout: page
 {% endif %}
 
 <div class="blog-post">
+  {% if page.period %}{% include post-period.html period=page.period %}{% endif %}
   {{ content }}
 </div>
+{% if page.math %}
+  <link rel="stylesheet" href="{{ '/assets/editor/math.css' | relative_url }}">
+  <script defer src="{{ '/assets/editor/math.js' | relative_url }}"></script>
+{% endif %}
 
 {% if page.tags.size > 0 %}
   <div class="blog-tags">
     <span>Tags:</span>
     {% for tag in page.tags %}
-      <a href="{{ '/tags/' | relative_url }}#{{- tag -}}">{{- tag -}}</a>
+      <a href="{{ '/tags/' | relative_url }}#{{ tag | escape }}">#{{ tag | escape }}</a>
     {% endfor %}
   </div>
 {% endif %}

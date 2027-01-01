@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { handle } from '../worker/router.mjs';
+
+const origin = 'https://admin.example';
+const filename = '2026-12-31-로봇.md';
+const path = '/api/posts/' + encodeURIComponent(filename);
+const note = { section: 'tech', title: 'Test', korean: '로봇', period: '2026', tags: ['C++'], source: '## Body' };
+const post = { mode: '100644', type: 'blob', path: filename, sha: 'old' };
+const content = '---\nlayout: post\ntitle: test\ncustom: keep\n---\n\nExisting';
+const ok = value => Response.json(value);
+
+function fixture(files = [post]) {
+  const sessions = new Map(), calls = [];
+  const env = {
+    GITHUB_CLIENT_ID: 'test', GITHUB_CLIENT_SECRET: 'fixture',
+    SESSIONS: { idFromName: id => id, get: id => ({
+      async store(token) { sessions.set(id, token); },
+      async read() { return sessions.get(id); },
+      async clear() { sessions.delete(id); }
+    }) },
+    ASSETS: { fetch: () => new Response('editor') }
+  };
+  const config = { user: 59960293, conflict: false };
+  async function send(url, options) {
+    if (url === 'https://github.com/login/oauth/access_token') {
+      const verifier = options.body.get('code_verifier');
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+      assert.equal(Buffer.from(digest).toString('base64url'), config.challenge);
+      return ok({ access_token: 'session-token' });
+    }
+    assert.equal(options.headers.Authorization, 'Bearer session-token');
+    if (url === 'https://api.github.com/user') return ok({ id: config.user });
+    const prefix = 'https://api.github.com/repos/JungSeong/JungSeong.github.io';
+    assert(url.startsWith(prefix));
+    const endpoint = url.slice(prefix.length);
+    const data = options.body && JSON.parse(options.body);
+    calls.push({ endpoint, method: options.method, data });
+    if (endpoint.startsWith('/contents/_posts/')) return ok({ type: 'file', sha: 'old', encoding: 'base64', content: Buffer.from(content).toString('base64') });
+    switch (endpoint) {
+      case '/git/ref/heads/master': return ok({ object: { sha: 'head' } });
+      case '/git/commits/head': return ok({ tree: { sha: 'root' } });
+      case '/git/trees/root': return ok({ tree: files ? [{ type: 'tree', path: '_posts', sha: 'folder' }] : [] });
+      case '/git/trees/folder': return ok({ tree: files });
+      case '/git/blobs': return ok({ sha: 'blob' });
+      case '/git/trees': return ok({ sha: 'tree' });
+      case '/git/commits': return ok({ sha: 'new' });
+      case '/git/refs/heads/master': return config.conflict ? new Response(null, { status: 422 }) : ok({});
+      case '/pages/builds/latest': return ok({ commit: 'new', status: 'built' });
+      default: throw new Error(endpoint);
+    }
+  }
+  let cookie = '';
+  const request = (route, method = 'GET', data, from = origin) => {
+    const body = data && JSON.stringify(data);
+    const headers = { Cookie: cookie, Origin: from, 'Content-Type': 'application/json' };
+    if (body) headers['Content-Length'] = String(Buffer.byteLength(body));
+    return handle(new Request(origin + route, { method, body, headers }), env, send);
+  };
+  async function login(forge = false) {
+    const start = await request('/auth/login');
+    const query = new URL(start.headers.get('location')).searchParams;
+    config.challenge = query.get('code_challenge');
+    assert.equal(query.get('code_challenge_method'), 'S256');
+    cookie = start.headers.get('set-cookie').split(';')[0];
+    const state = forge ? 'invalid' : query.get('state');
+    const callback = await request('/auth/callback?code=code&state=' + state);
+    if (callback.status === 303) {
+      const session = callback.headers.getSetCookie().find(c => c.startsWith('__Host-blog-session'));
+      assert.match(session, /HttpOnly; Secure; SameSite=Lax/);
+      assert(!session.includes('session-token'));
+      cookie = session.split(';')[0];
+    }
+    return callback;
+  }
+  return { calls, request, login, config, sessions };
+}
+
+test('anonymous users cannot access private editor or API', async () => {
+  const f = fixture();
+  assert.equal((await f.request('/admin/editor/')).headers.get('location'), '/admin/');
+  for (const method of ['GET', 'POST', 'PUT', 'DELETE']) assert.equal((await f.request(path, method)).status, 401);
+  assert.equal(f.calls.length, 0);
+});
+test('OAuth rejects invalid state and non-owner IDs', async () => {
+  const f = fixture();
+  assert.equal((await f.login(true)).status, 403);
+  f.config.user = 1;
+  assert.equal((await f.login()).status, 403);
+  assert.equal(f.sessions.size, 0);
+});
+test('login, list, read, CSRF rejection, deployment and logout', async () => {
+  const f = fixture();
+  assert.equal((await f.login()).status, 303);
+  assert.equal((await f.request('/auth/login')).headers.get('location'), '/admin/editor/');
+  assert.equal(await (await f.request('/admin/editor/')).text(), 'editor');
+  assert.deepEqual(await (await f.request('/api/posts')).json(), [{ name: filename, sha: 'old' }]);
+  assert.equal((await (await f.request(path)).json()).content, content);
+  assert.equal((await f.request(path, 'DELETE', { sha: 'old' }, 'https://other.example')).status, 403);
+  assert.equal((await (await f.request('/api/deployment')).json()).status, 'built');
+  assert.equal((await f.request('/api/logout', 'POST', {})).status, 204);
+  assert.equal((await f.request(path)).status, 401);
+});
+test('first post and image share one fast-forward commit', async () => {
+  const f = fixture(null);
+  await f.login();
+  const data = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const result = await f.request(path, 'POST', { note: { ...note, source: '![test](image-deadbeef)', images: { 'image-deadbeef': data } } });
+  assert.equal(result.status, 200);
+  const json = await result.json();
+  assert(json.post.content.includes('assets/posts/2026-12-31-로봇/'));
+  assert(!json.post.content.includes('base64'));
+  const tree = f.calls.find(c => c.endpoint === '/git/trees').data;
+  assert.equal(tree.base_tree, 'root');
+  assert.equal(tree.tree.length, 2);
+  assert.equal(tree.tree[1].path, '_posts/' + filename);
+  assert.equal(f.calls.filter(c => c.endpoint === '/git/commits').length, 1);
+  assert.deepEqual(f.calls.at(-1).data, { sha: 'new', force: false });
+});
+test('edit preserves trusted metadata and ignores client-supplied paths', async () => {
+  const f = fixture();
+  await f.login();
+  const result = await f.request(path, 'PUT', { sha: 'old', note: { ...note, extra: { permalink: '/admin/' } } });
+  const json = await result.json();
+  assert(json.post.content.includes('custom: keep'));
+  assert(!json.post.content.includes('permalink'));
+  assert.equal(json.post.sha, 'blob');
+});
+test('delete removes only the named post', async () => {
+  const f = fixture();
+  await f.login();
+  assert.equal((await f.request(path, 'DELETE', { sha: 'old' })).status, 200);
+  const tree = f.calls.find(c => c.endpoint === '/git/trees').data.tree;
+  assert.deepEqual(tree, [{ path: '_posts/' + filename, mode: '100644', type: 'blob', sha: null }]);
+});
+test('duplicates, stale versions, invalid paths and images do not write', async () => {
+  const f = fixture();
+  await f.login();
+  assert.equal((await f.request(path, 'POST', { note })).status, 409);
+  for (const method of ['PUT', 'DELETE']) assert.equal((await f.request(path, method, { sha: 'stale', note })).status, 409);
+  assert.equal((await f.request('/api/posts/..%2F_config.yml', 'DELETE', {})).status, 400);
+  assert.equal((await f.request(path, 'PUT', { sha: 'old', note: { ...note, source: '![x](image-deadbeef)' } })).status, 400);
+  assert(f.calls.every(c => c.method === 'GET'));
+});
+test('a concurrent commit never triggers a forced update', async () => {
+  const f = fixture();
+  await f.login();
+  f.config.conflict = true;
+  assert.equal((await f.request(path, 'PUT', { sha: 'old', note })).status, 409);
+  assert.equal(f.calls.at(-1).data.force, false);
+});

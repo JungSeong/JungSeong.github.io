@@ -12,6 +12,9 @@
 # Name of website
 title: JungSeong
 
+# Public URL of the separate, authenticated admin Worker. No credentials here.
+admin_url: "https://jungseong-blog-admin.jungseong.workers.dev"
+
 # Your name to show in the footer
 author: SEONGWON JANG
 
@@ -20,9 +23,8 @@ author: SEONGWON JANG
 ###############################################
 
 navbar-links:
-  Contests: "/contests/"
-  Projects: "/projects/"
-  Study: "/study/"
+  Work: "/work/"
+  Tech: "/tech/"
   Posts: "/posts/"
   Hobby: "/hobby/"
   Algorithm (Legacy): "/algorithm/"

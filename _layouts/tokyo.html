@@ -11,13 +11,13 @@
     </a>
     <nav aria-label="Main">
       {% assign current = page.url %}
-      {% if page.layout == 'post' or page.url == '/retrospective/' %}
-        {% assign current = '/posts/' %}
-        {% if page.tags contains 'study' %}
-          {% assign current = '/study/' %}
-        {% elsif page.tags contains 'hobby' %}
-          {% assign current = '/hobby/' %}
-        {% endif %}
+      {% if page.layout == 'post' %}
+        {% capture section %}{% include post-section.html post=page %}{% endcapture %}
+        {% assign current = section | strip | prepend: '/' | append: '/' %}
+      {% elsif page.stream %}
+        {% assign current = page.stream | prepend: '/' | append: '/' %}
+      {% elsif page.url contains '/projects/' or page.url contains '/contests/' %}
+        {% assign current = '/work/' %}
       {% endif %}
       {% for item in site.navbar-links %}
         <a href="{{ item[1] | relative_url }}"{% if current contains item[1] %} aria-current="page"{% endif %}>{{ item[0] }}</a>
@@ -29,6 +29,17 @@
       </button>
       <button id="language-toggle">한</button>
       <button id="dark-mode-toggle">☀</button>
+      {% if jekyll.environment == 'admin' and page.url == '/admin/editor/' %}
+        <button type="button" class="account-action" id="logout" data-i18n data-en="Sign Out" data-ko="로그아웃">Sign Out</button>
+      {% else %}
+        {% assign login_url = '/admin/' | relative_url %}
+        {% if jekyll.environment == 'admin' %}
+          {% assign login_url = '/auth/login' %}
+        {% elsif site.admin_url and site.admin_url != '' %}
+          {% assign login_url = site.admin_url | append: '/auth/login' %}
+        {% endif %}
+        <a class="account-action" href="{{ login_url | escape }}" data-i18n data-en="Sign In" data-ko="로그인">Sign In</a>
+      {% endif %}
     </div>
   </header>
 
@@ -41,7 +52,10 @@
     <div class="results">
       {% assign searchable = site.posts | concat: site.html_pages %}
       {% for entry in searchable %}
-        {% if entry.title and entry.url != '/404.html' and entry.url != '/retrospective/' %}
+        {% if entry.work_section %}
+          <a href="{{ '/work/' | relative_url }}#{{ entry.work_section }}" data-i18n
+             data-en="{{ entry.title }}" data-ko="{{ entry.title_ko }}">{{ entry.title }}</a>
+        {% elsif entry.title and entry.url != '/404.html' and entry.sitemap != false %}
           <a href="{{ entry.url | relative_url }}" data-i18n data-en="{{ entry.title | escape }}"
              data-ko="{{ entry.title_ko | default: entry.title | escape }}">{{ entry.title | escape }}</a>
         {% endif %}
@@ -51,6 +65,7 @@
   </dialog>
 
   <div class="workspace">
+    {% unless page.editor %}
     <div class="lab">
       <div class="scene">
         <img src="{{ '/assets/tokyo/midnight-lab.webp' | relative_url }}" alt="">
@@ -72,6 +87,7 @@
         </button>
       </div>
     </div>
+    {% endunless %}
     <div class="journal">
       <main>{{ content }}</main>
     </div>
@@ -80,7 +96,7 @@
   {% for script in site.site-js %}
     <script src="{{ script | relative_url }}"></script>
   {% endfor %}
-  <script src="{{ '/assets/js/tokyo-weather.js' | relative_url }}"></script>
+  {% unless page.editor %}<script src="{{ '/assets/js/tokyo-weather.js' | relative_url }}"></script>{% endunless %}
   <script>
     const bio = document.querySelector('#bio-extra');
     const toggleBio = document.querySelector('#bio-toggle');
@@ -91,15 +107,18 @@
 
     const duck = document.querySelector('.duck');
     let greeting;
-    duck.onclick = () => {
+    duck?.addEventListener('click', () => {
       duck.classList.add('greeting');
       clearTimeout(greeting);
       greeting = setTimeout(() => duck.classList.remove('greeting'), 1500);
-    };
+    });
 
     const search = document.querySelector('dialog[aria-labelledby="search-label"]');
     const query = document.querySelector('#query');
     document.querySelector('#open-search').onclick = () => search.showModal();
+    search.querySelector('.results').addEventListener('click', event => {
+      if (event.target.closest('a')) search.close();
+    });
     query.oninput = () => {
       const term = query.value.trim().toLowerCase();
       for (const link of search.querySelectorAll('a')) {

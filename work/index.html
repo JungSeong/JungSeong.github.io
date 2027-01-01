@@ -1,0 +1,33 @@
+---
+layout: page
+title: Work
+---
+
+<section class="work-section" aria-labelledby="projects">
+  <h2 id="projects">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges">
+      <path fill="#935469" d="M1 4h7v1h2v1h8v2h1v9h-1v1H2v-1H1z"/>
+      <path fill="#f09b60" d="M2 3h6v2h9v11H2z"/>
+      <path fill="#fff0cf" d="M4 6h12v7H4z"/>
+      <path fill="#ffd279" d="M2 9h7V8h9v8H2z"/>
+      <path fill="#fff0cf" d="M3 10h5v1H3z"/>
+    </svg>
+    <span data-i18n data-en="Projects" data-ko="프로젝트">Projects</span>
+  </h2>
+  {% include work-projects.html %}
+</section>
+
+<section class="work-section" aria-labelledby="contests">
+  <h2 id="contests">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges">
+      <path fill="#c77b49" d="M1 4h18v5h-2v2h-4v2h-2v3H9v-3H7v-2H3V9H1zm2 2v3h14V6z" fill-rule="evenodd"/>
+      <path fill="#ffd470" d="M5 2h10v7h-2v2h-2v1H9v-1H7V9H5zM7 15h6v2H7z"/>
+      <path fill="#fff7d1" d="M6 3h8v1H6zm1 2h2v3H7z"/>
+      <path fill="#aa6683" d="M5 16h10v2H5z"/>
+    </svg>
+    <span data-i18n data-en="Contests" data-ko="대회">Contests</span>
+  </h2>
+  {% include work-contests.html %}
+</section>
+
+{% include project-dialog.html %}

@@ -1,0 +1,22 @@
+---
+layout: tokyo
+title: Blog Admin
+share-description: Sign in to manage JungSeong's blog.
+sitemap: false
+editor: true
+css:
+  - /assets/css/editor.css
+---
+<section class="admin-login page-content">
+  <h1>Blog Admin</h1>
+  <p data-i18n data-en="Only JungSeong can publish or manage posts." data-ko="JungSeong 계정만 게시글을 발행하고 관리할 수 있습니다.">Only JungSeong can publish or manage posts.</p>
+  {% if jekyll.environment == 'admin' or site.admin_url and site.admin_url != '' %}
+    <a class="admin-action" href="{% unless jekyll.environment == 'admin' %}{{ site.admin_url | escape }}{% endunless %}/auth/login"
+       data-i18n data-en="Sign in with GitHub →" data-ko="GitHub로 로그인 →">Sign in with GitHub →</a>
+  {% else %}
+    <p data-i18n data-en="GitHub sign-in is not configured yet." data-ko="아직 GitHub 로그인이 설정되지 않았습니다.">GitHub sign-in is not configured yet.</p>
+  {% endif %}
+  {% if jekyll.environment == 'development' %}
+    <a class="admin-action" href="{{ '/admin/editor/' | relative_url }}" data-i18n data-en="Open local drafts →" data-ko="로컬 초안 열기 →">Open local drafts →</a>
+  {% endif %}
+</section>

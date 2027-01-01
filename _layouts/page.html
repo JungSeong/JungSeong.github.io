@@ -4,6 +4,12 @@ layout: tokyo
 
 <article class="page-content">
   <header class="page-heading">
+    {% if page.stream and jekyll.environment == 'development' %}
+      <a class="write-note" href="{{ '/admin/editor/' | relative_url }}#{{ page.stream }}">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M11 1h2v1h1v1h1v2h-2V4h-1V3h-1zM9 3l4 4-7 7H2v-4zm-5 8v1h1l1-1-1-1z" fill-rule="evenodd"/></svg>
+        <span data-i18n data-en="Write" data-ko="글쓰기">Write</span>
+      </a>
+    {% endif %}
     <h1 data-i18n data-en="{{ page.title | escape }}" data-ko="{{ page.title_ko | default: page.title | escape }}">{{ page.title | escape }}</h1>
     {% if page.subtitle %}
       <p data-i18n data-en="{{ page.subtitle | escape }}" data-ko="{{ page.subtitle_ko | default: page.subtitle | escape }}">{{ page.subtitle | escape }}</p>

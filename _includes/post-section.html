@@ -1,0 +1,9 @@
+{%- if include.post.section -%}
+  {{- include.post.section -}}
+{%- elsif include.post.tags contains 'tech' or include.post.tags contains 'study' -%}
+  tech
+{%- elsif include.post.tags contains 'hobby' -%}
+  hobby
+{%- else -%}
+  posts
+{%- endif -%}

@@ -1,0 +1,14 @@
+---
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ page.title }} · Work</title>
+  <link rel="canonical" href="{{ '/work/' | absolute_url }}#{{ page.work_section }}">
+</head>
+<body>
+  <a href="{{ '/work/' | relative_url }}#{{ page.work_section }}">Work / {{ page.title }}</a>
+  <script>location.replace(document.querySelector('a').href);</script>
+</body>
+</html>

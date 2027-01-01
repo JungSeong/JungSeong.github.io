@@ -1,6 +1,11 @@
 # Jekyll / Ruby build output
 _site/
 .jekyll-cache/
+_editor/node_modules/
+_editor/.wrangler/
+_editor/.admin/
+.dev.vars
+.dev.vars.*
 .sass-cache/
 .bundle/
 vendor/bundle/

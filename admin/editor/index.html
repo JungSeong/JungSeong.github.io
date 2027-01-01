@@ -1,0 +1,96 @@
+---
+layout: tokyo
+title: Markdown Editor
+share-description: Markdown editor for JungSeong
+editor: true
+sitemap: false
+css:
+  - /assets/css/editor.css
+---
+
+{% if jekyll.environment == 'development' or jekyll.environment == 'admin' %}
+<section class="composer page-content" aria-label="Markdown editor">
+  {% if jekyll.environment == 'admin' %}
+    <section id="publisher" aria-label="GitHub">
+      <div class="draft-actions">
+        <strong>JungSeong · master</strong>
+        <select id="published-posts" aria-label="Published posts" data-aria-label-en="Published posts" data-aria-label-ko="발행된 글">
+          <option value="" data-i18n data-en="Published posts" data-ko="발행된 글">Published posts</option>
+        </select>
+        <button id="load-post" data-i18n data-en="Edit" data-ko="편집" disabled>Edit</button>
+        <button id="publish" data-i18n data-en="Publish" data-ko="발행">Publish</button>
+        <button id="remove-post" data-i18n data-en="Delete" data-ko="삭제" hidden>Delete</button>
+      </div>
+      <p id="remote-name"></p>
+      <div role="status"><span id="publish-status"></span> <a id="commit-link" target="_blank" rel="noopener" hidden></a></div>
+      <a id="relogin" href="/auth/login" hidden data-i18n data-en="Sign in again" data-ko="다시 로그인">Sign in again</a>
+    </section>
+  {% endif %}
+  <header class="editor-header">
+    <h1 data-i18n data-en="Markdown editor" data-ko="글 편집기">Markdown editor</h1>
+    <div class="draft-actions">
+      <select id="drafts" aria-label="Drafts" data-aria-label-en="Drafts" data-aria-label-ko="초안 목록">
+        <option value="" data-i18n data-en="Saved drafts" data-ko="저장한 초안">Saved drafts</option>
+      </select>
+      <button id="new" data-i18n data-en="+ New" data-ko="+ 새 글">+ New</button>
+      <button id="open" data-i18n data-en="Open .md" data-ko=".md 열기">Open .md</button>
+      <input id="local-file" type="file" accept=".md,.markdown,text/markdown" hidden>
+      <button id="save" data-i18n data-en="Save draft" data-ko="초안 저장">Save draft</button>
+      <button id="download" data-i18n data-en="Download .md" data-ko=".md 다운로드">Download .md</button>
+    </div>
+  </header>
+  <div class="draft-status">
+    <span data-i18n data-en="Drafts are saved in this browser only." data-ko="초안은 이 브라우저에만 저장됩니다.">Drafts are saved in this browser only.</span>
+    <span role="status" id="save-status"></span>
+  </div>
+  <div class="metadata">
+    <label><span data-i18n data-en="Section" data-ko="분류">Section</span>
+      <select id="section"><option value="posts">Posts</option><option value="tech">Tech</option><option value="hobby">Hobby</option></select>
+    </label>
+    <label><span data-i18n data-en="Title" data-ko="제목">Title</span>
+      <input id="title" required autocomplete="off" data-placeholder-en="Untitled" data-placeholder-ko="제목 없음">
+    </label>
+    <label><span data-i18n data-en="Korean title (optional)" data-ko="한국어 제목 (선택)">Korean title (optional)</span>
+      <input id="title-ko" lang="ko" autocomplete="off">
+    </label>
+    <label><span data-i18n data-en="Tags" data-ko="태그">Tags</span>
+      <input id="tag-input" list="known-tags" autocomplete="off" data-placeholder-en="Type a tag + Enter" data-placeholder-ko="입력 후 Enter로 추가">
+    </label>
+    <label><span data-i18n data-en="Period (optional)" data-ko="활동 기간 (선택)">Period (optional)</span>
+      <input id="period" placeholder="26.03.21 ~ 26.03.30" autocomplete="off">
+    </label>
+    <datalist id="known-tags">
+      {% for tag in site.tags %}<option value="{{ tag[0] | escape }}"></option>{% endfor %}
+    </datalist>
+  </div>
+  <div id="draft-tags"></div>
+  <div class="format-bar">
+    <button data-format="heading" title="Heading">H2</button>
+    <button data-format="bold" title="Bold"><b>B</b></button>
+    <button data-format="italic" title="Italic"><i>I</i></button>
+    <button data-format="quote" title="Quote">❝</button>
+    <button data-format="link" data-i18n data-en="Link" data-ko="링크">Link</button>
+    <button id="image" data-i18n data-en="Image" data-ko="이미지">Image</button>
+    <input id="local-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    <button data-format="code" title="Code">&lt;/&gt;</button>
+    <button data-format="table" data-i18n data-en="Table" data-ko="표">Table</button>
+    <button data-format="math" title="LaTeX">∑</button>
+    <button id="template" hidden data-i18n data-en="+ Tech outline" data-ko="+ 기술 노트 서식">+ Tech outline</button>
+  </div>
+  <div class="writing-desk">
+    <section><h2>Markdown</h2><div id="source"></div></section>
+    <section><h2 data-i18n data-en="Preview" data-ko="미리보기">Preview</h2>
+      <article id="preview">
+        <h3 id="preview-title"></h3>
+        {% include post-period.html %}
+        <p class="preview-hint" data-i18n data-en="Start writing in Markdown to see your preview here." data-ko="Markdown으로 글을 쓰면 이곳에 미리보기가 표시됩니다.">Start writing in Markdown to see your preview here.</p>
+        <div id="rendered"></div>
+      </article>
+    </section>
+  </div>
+</section>
+<link rel="stylesheet" href="{{ '/assets/editor/math.css' | relative_url }}">
+<script defer src="{{ '/assets/editor/editor.js' | relative_url }}"></script>
+{% else %}
+<p><a href="{{ '/posts/' | relative_url }}">← Posts</a></p>
+{% endif %}
