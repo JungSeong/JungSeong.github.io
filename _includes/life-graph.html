@@ -1,0 +1,51 @@
+<section class="life" aria-labelledby="life-title">
+  <h2 id="life-title">
+    <img alt="" src="{{ '/assets/tokyo/life.svg' | relative_url }}">
+    Life Graph
+    <span class="main-label" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" shape-rendering="crispEdges">
+        <path fill-rule="evenodd" d="M1 1h5v5H1zM3 3v1h1V3zM10 1h5v5h-5zm2 2v1h1V3zM1 11h5v5H1zm2 2v1h1v-1z"/>
+        <path d="M3 6h1v5H3zm9 0h1v2h-1v1H7v1H4V9h2V8h5V7h1z"/>
+      </svg>
+      main
+    </span>
+  </h2>
+  <ol>
+    {% for event in site.data.life %}
+      {% assign lane = 0 %}
+      {% if event.end %}
+        {% assign lane = 1 %}
+        {% for newer in site.data.life limit: forloop.index0 %}
+          {% if newer.end and newer.start <= event.end %}
+            {% assign lane = lane | plus: 1 %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+      <li class="{{ event.type }}" style="--lane: {{ lane }}">
+        <span class="track{% unless event.end %} milestone{% endunless %}" aria-hidden="true">
+          {% if event.end %}
+            <svg viewBox="0 0 32 88" preserveAspectRatio="none" shape-rendering="crispEdges">
+              <path id="branch-{{ forloop.index }}" pathLength="100" vector-effect="non-scaling-stroke" d="M0 86V78H4V74H12V70H20V66H28V62H32V44{% unless event.end == 'present' %}V26H28V22H20V18H12V14H4V10H0V2{% endunless %}"/>
+              <use class="signal" href="#branch-{{ forloop.index }}"/>
+            </svg>
+          {% endif %}
+        </span>
+        {% assign icon = 'life-icons/' | append: event.icon | append: '.svg' %}
+        {% include {{ icon }} %}
+        <span class="event">
+          <strong data-i18n data-en="{{ event.title | escape }}" data-ko="{{ event.title_ko | default: event.title | escape }}">{{ event.title | escape }}</strong>
+          {% if event.end == 'present' %}<span class="head">HEAD</span>{% endif %}
+          {% if event.role %}<span class="role">{{ event.role }}</span>{% endif %}
+          <span class="dates">
+            {{ event.start }}
+            {% if event.end == 'present' %}
+              ~ <span data-i18n data-en="Present" data-ko="현재">Present</span>
+            {% elsif event.end %}
+              ~ {{ event.end }}
+            {% endif %}
+          </span>
+        </span>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

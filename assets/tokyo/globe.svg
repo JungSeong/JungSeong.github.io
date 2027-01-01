@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 24" shape-rendering="crispEdges">
+  <defs>
+    <path id="ocean" fill="#5199e7" d="M9 1h6v1h3v2h2v2h2v3h1v6h-1v3h-2v2h-2v2h-3v1H9v-1H6v-2H4v-2H2v-3H1V9h1V6h2V4h2V2h3z"/>
+    <clipPath id="rim"><use href="#ocean"/></clipPath>
+    <path id="land" fill="#75e09e" d="M7 4h6v3h-2v2H8v2H6v2H4v-2H2V9h2V6h3zm9 1h3v2h2v2h-2v2h-3V9h-2V7h2zM7 12h4v2h3v3h-2v2h-2v2H8v-5H6v-3h1zm11 2h4v2h-2v3h-3v-3h1z"/>
+    <g id="map"><use href="#land"/><use href="#land" x="24"/></g>
+    <path id="light" fill="#a5dfff" d="M9 2h6v1h-5v1H7v2H5v3H3V6h1V4h3V3h2z"/>
+  </defs>
+  <g clip-path="url(#rim)"><use href="#ocean"/><use href="#map"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(24)"><use href="#ocean"/><use href="#map" x="-3"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(48)"><use href="#ocean"/><use href="#map" x="-6"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(72)"><use href="#ocean"/><use href="#map" x="-9"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(96)"><use href="#ocean"/><use href="#map" x="-12"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(120)"><use href="#ocean"/><use href="#map" x="-15"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(144)"><use href="#ocean"/><use href="#map" x="-18"/><use href="#light"/></g>
+  <g clip-path="url(#rim)" transform="translate(168)"><use href="#ocean"/><use href="#map" x="-21"/><use href="#light"/></g>
+</svg>

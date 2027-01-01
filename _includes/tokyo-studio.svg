@@ -1,0 +1,95 @@
+<svg class="studio" viewBox="0 0 512 768" aria-hidden="true" shape-rendering="crispEdges">
+  <defs>
+    <radialGradient id="lamp-light">
+      <stop stop-color="#fff6a6" stop-opacity=".8"/>
+      <stop offset=".4" stop-color="#ff923a" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#f45a23" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Hinges sit at the stem junctions. Each cutout includes a few pixels of clearance. -->
+    <image id="night-art" href="{{ '/assets/tokyo/midnight-lab.webp' | relative_url }}" width="512" height="768"/>
+    <image id="day-art" href="{{ '/assets/tokyo/sunny-lab.webp' | relative_url }}" width="512" height="768"/>
+    <clipPath id="vine-tip">
+      <path d="M172 150H199L214 156V206L197 207V228H166V199L163 191V176Z"/>
+    </clipPath>
+    <clipPath id="trailing-tip">
+      <path d="M185 55L206 54L219 59L228 79V155L205 151L195 127L201 120L187 88L193 75Z"/>
+    </clipPath>
+    <clipPath id="lower-stem">
+      <path d="M65 658L73 647L98 626H149V678L121 670L112 671L124 708H104L91 682L64 672Z"/>
+    </clipPath>
+    <clipPath id="pot-crown">
+      <path d="M0 565H25L52 587V635L36 644L32 606L17 588L0 610Z"/>
+    </clipPath>
+    <clipPath id="pot-left">
+      <path d="M0 619L26 634L33 648L66 634V663L53 657L30 670L28 692L0 680Z"/>
+    </clipPath>
+    <clipPath id="pot-front">
+      <path d="M23 685H42V701L23 744H3V704Z"/>
+    </clipPath>
+    <clipPath id="pot-right">
+      <path d="M54 708L64 688H90L105 702V738H94L79 715Z"/>
+    </clipPath>
+  </defs>
+
+  <g class="vine" clip-path="url(#vine-tip)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+  <g class="trailing" clip-path="url(#trailing-tip)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+  <g class="potted" clip-path="url(#lower-stem)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+  <g class="pot-crown" clip-path="url(#pot-crown)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+  <g class="pot-left" clip-path="url(#pot-left)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+  <g class="pot-front" clip-path="url(#pot-front)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+  <g class="pot-right" clip-path="url(#pot-right)">
+    <use href="#night-art"/>
+    <use class="day-detail" href="#day-art"/>
+  </g>
+
+  <g class="lamp">
+    <ellipse cx="205" cy="334" rx="104" ry="90" fill="url(#lamp-light)"/>
+    <path fill="#fffbc5" d="M162 336L172 327L196 317L225 309H249L253 313L244 320L217 331L184 339H163Z"/>
+  </g>
+
+  {% include tokyo-monitor.svg %}
+  <!-- Reveal the window jamb behind the articulated gripper. -->
+  <g class="jamb">
+    <path fill="var(--pane)" d="M263 445H276V471L264 458Z"/>
+    <path fill="var(--frame)" d="M275 440H294L305 449V466H289V475H275Z"/>
+    <path fill="var(--edge)" d="M292 437H295L297 441V463H292Z"/>
+  </g>
+  <g class="wrist">
+    <path fill="#171327" d="M259 432L264 424H279L288 428V436L285 440L288 447L280 449L275 444L265 446L259 441Z"/>
+    <path fill="#413046" d="M264 426H278L285 430V435H271L267 440H260Z"/>
+    <path fill="var(--rim)" d="M264 424H278L286 428H273Z"/>
+    <path fill="#21182d" d="M257 430L262 425L270 427L273 432L271 439L264 442L258 438Z"/>
+    <path fill="#624252" d="M260 430L264 427L269 429L270 435L265 439L261 437Z"/>
+    <path fill="var(--joint)" d="M262 434H264V436H262Z M266 430H268V432H266Z M281 439H284V441H281Z"/>
+    <path fill="#664f68" d="M280 442H286V447H280Z"/>
+    <g class="jaw-left">
+      <path fill="#241b32" d="M263 446L271 440H278L282 447L278 451H275V457L287 470V474H279L263 457Z"/>
+      <path fill="var(--shell)" d="M264 446L272 441H277L280 445V448H276L274 451V457L286 470V473H279L264 457Z"/>
+      <path fill="var(--rim)" d="M264 446L272 441H277L273 445H271V456L284 471L278 470L265 456Z"/>
+    </g>
+    <g class="jaw-right">
+      <path fill="#171327" d="M285 435H294L307 449V466H300L295 451L290 449H286Z"/>
+      <path fill="var(--shell)" d="M286 436H294L306 449V464H302L299 451L294 446H287Z"/>
+      <path fill="var(--rim)" d="M286 436H294L306 449V456L303 450L292 439H286Z"/>
+      <path fill="#49334d" d="M297 450H300V455H297Z M299 458H302V463H299Z"/>
+    </g>
+  </g>
+</svg>

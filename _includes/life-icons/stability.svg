@@ -1,0 +1,22 @@
+<svg class="commit stability" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <g class="structure">
+    <path fill="#ff9d7a" d="M15 3h2v4h-2zM19 3h1v2h-1zM18 4h1v1h-1zM18 6h3v1h-3z"/>
+    <path fill="#30213d" d="M4 10h16v1h-16zM6 11h1v5h-1zM19 11h1v5h-1zM2 15h4v1h-4zM7 15h12v1h-12zM20 15h2v1h-2zM2 16h1v5h-1zM11 16h2v5h-2zM21 16h1v5h-1zM3 20h8v1h-8zM13 20h8v1h-8z"/>
+    <path fill="#fff9e8" d="M7 11h2v1h-2zM3 16h2v1h-2zM13 16h2v1h-2z"/>
+    <path fill="#fff397" d="M9 11h10v1h-10z"/>
+    <path fill="#ffc044" d="M7 12h10v2h-10z"/>
+    <path fill="#ba6526" d="M17 12h2v3h-2zM7 14h10v1h-10z"/>
+    <path fill="#91ffe4" d="M5 16h6v1h-6z"/>
+    <path fill="#a7e9ff" d="M15 16h6v1h-6z"/>
+    <path fill="#40d4c3" d="M3 17h6v2h-6z"/>
+    <path fill="#178998" d="M9 17h2v3h-2zM3 19h6v1h-6z"/>
+    <path fill="#56b1f9" d="M13 17h6v2h-6z"/>
+    <path fill="#5161bb" d="M19 17h2v3h-2zM13 19h6v1h-6z"/>
+    <path fill="#7d6599" d="M2 21h20v1h-20z"/>
+    <path fill="#30213d" d="M4 5h9v1h-9zM4 6h1v4h-1zM12 6h1v4h-1z"/>
+    <path fill="#fff9e8" d="M5 6h2v1h-2z"/>
+    <path fill="#ffc1ba" d="M7 6h5v1h-5z"/>
+    <path fill="#f8769d" d="M5 7h5v2h-5z"/>
+    <path fill="#b03669" d="M10 7h2v3h-2zM5 9h5v1h-5z"/>
+  </g>
+</svg>

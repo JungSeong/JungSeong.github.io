@@ -1,0 +1,71 @@
+<div class="retro-tabs">
+  <button type="button" class="retro-tab active" aria-pressed="true" data-filter="all" data-i18n data-en="All" data-ko="전체">All</button>
+  <button type="button" class="retro-tab" aria-pressed="false" data-filter="contest" data-i18n data-en="Contest" data-ko="대회">Contest</button>
+  <button type="button" class="retro-tab" aria-pressed="false" data-filter="algorithm" data-i18n data-en="Algorithm" data-ko="알고리즘">Algorithm</button>
+</div>
+
+<!-- ── Post List ──────────────────────── -->
+<ul class="retro-list" id="retro-list">
+{% for post in site.posts %}
+    {% if post.tags contains 'study' or post.tags contains 'hobby' %}{% continue %}{% endif %}
+    {% if post.tags contains 'contest' %}
+      {% assign badge_class = 'badge-contest' %}
+      {% assign badge_label = 'Contest' %}
+      {% assign badge_label_ko = '대회' %}
+      {% assign category_key = 'contest' %}
+    {% elsif post.tags contains 'algorithm' %}
+      {% assign badge_class = 'badge-algorithm' %}
+      {% assign badge_label = 'Algorithm' %}
+      {% assign badge_label_ko = '알고리즘' %}
+      {% assign category_key = 'algorithm' %}
+    {% else %}
+      {% assign badge_class = 'badge-contest' %}
+      {% assign badge_label = 'etc.' %}
+      {% assign badge_label_ko = '기타' %}
+      {% assign category_key = 'all' %}
+    {% endif %}
+  <li class="retro-item" data-category="{{ category_key }}">
+    <span class="retro-category-badge {{ badge_class }}" data-i18n data-en="{{ badge_label }}" data-ko="{{ badge_label_ko }}">{{ badge_label }}</span>
+    <div class="retro-item-header">
+      <a class="retro-item-title" href="{{ post.url | relative_url }}"{% if post.title_ko %} data-i18n data-en="{{ post.title | strip_html | xml_escape }}" data-ko="{{ post.title_ko | strip_html | xml_escape }}"{% endif %}>{{ post.title }}</a>
+      <span class="retro-item-date">{{ post.date | date: "%Y.%m.%d" }}</span>
+    </div>
+    {% if post.excerpt %}
+    <p class="retro-excerpt">{{ post.excerpt | strip_html | truncatewords: 40 }}</p>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="retro-empty" id="retro-empty" data-i18n data-en="No posts yet." data-ko="작성된 글이 없습니다.">No posts yet.</div>
+
+<script>
+  (function () {
+    const tabs = document.querySelectorAll('.retro-tab');
+    const items = document.querySelectorAll('.retro-item');
+    const empty = document.getElementById('retro-empty');
+
+    function applyFilter(filter) {
+      let visible = 0;
+      items.forEach(item => {
+        const show = filter === 'all' || item.dataset.category === filter;
+        item.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      empty.classList.toggle('visible', visible === 0);
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.toggle('active', t === tab);
+          t.setAttribute('aria-pressed', String(t === tab));
+        });
+        applyFilter(tab.dataset.filter);
+      });
+    });
+
+    // initial state: show empty if no posts rendered
+    if (items.length === 0) empty.classList.add('visible');
+  })();
+</script>

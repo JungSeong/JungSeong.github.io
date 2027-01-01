@@ -1,0 +1,23 @@
+<svg class="commit robodine" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <path fill="#30213d" d="M6 2h12v1h-12zM5 3h1v3h-1zM18 3h1v3h-1zM6 5h12v1h-12z"/>
+  <path fill="#627085" d="M6 3h2v2h-2zM15 3h3v2h-3zM8 4h7v1h-7z"/>
+  <path fill="#a3bcd0" d="M8 3h7v1h-7z"/>
+  <path fill="#414764" d="M4 6h1v9h-1zM19 6h1v9h-1zM3 7h1v7h-1zM20 7h1v7h-1zM5 13h14v1h-14z"/>
+  <path fill="#8293ad" d="M5 6h14v1h-14z"/>
+  <path fill="#171527" d="M5 7h14v1h-14zM5 8h2v5h-2zM10 8h4v5h-4zM17 8h2v5h-2zM7 12h3v1h-3zM14 12h3v1h-3z"/>
+  <path fill="#243755" d="M2 11h1v1h-1zM21 11h1v1h-1zM5 17h1v3h-1zM11 17h2v3h-2zM18 17h1v3h-1z"/>
+  <path fill="#1678a6" d="M1 12h2v1h-2zM21 12h2v1h-2zM3 14h1v1h-1zM20 14h1v1h-1zM1 20h4v2h-4zM19 20h4v2h-4z"/>
+  <path fill="#45ddfa" d="M1 13h2v7h-2zM21 13h2v7h-2z"/>
+  <path fill="#368173" d="M5 14h6v1h-6zM13 14h6v1h-6zM5 15h1v2h-1zM11 15h2v2h-2zM18 15h1v2h-1z"/>
+  <path fill="#ffc044" d="M11 14h2v1h-2z"/>
+  <path fill="#162234" d="M3 15h2v5h-2zM19 15h2v5h-2z"/>
+  <path fill="#ebf6ef" d="M6 15h3v1h-3zM15 15h3v1h-3z"/>
+  <path fill="#b1c7ce" d="M9 15h2v1h-2zM13 15h2v1h-2zM6 16h1v4h-1zM10 16h1v4h-1zM13 16h1v4h-1zM17 16h1v4h-1zM7 19h3v1h-3zM14 19h3v1h-3z"/>
+  <path fill="#1d3042" d="M7 16h3v3h-3zM14 16h3v3h-3z"/>
+  <path fill="#78839a" d="M6 20h12v1h-12z"/>
+  <path fill="#171527" d="M6 8H18V12H6Z"/>
+  <g class="pinky-eyes">
+    <path fill="#ffb6e3" d="M7 8h2v1h-2zM15 8h2v1h-2z"/>
+    <path fill="#ee6db5" d="M9 8h1v4h-1zM14 8h1v4h-1zM7 9h2v3h-2zM15 9h2v3h-2z"/>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+[
+  {
+    "title": "Hardware",
+    "items": [
+      "NAU Humanoid",
+      "UR5e",
+      "myCobot 280",
+      "Pinky"
+    ]
+  },
+  {
+    "title": "AI",
+    "items": [
+      "Vision",
+      "Reinforcement Learning"
+    ]
+  },
+  {
+    "title": "Software",
+    "items": [
+      "Python",
+      "C++",
+      "LaTeX",
+      "PyTorch",
+      "CMake",
+      "Ubuntu",
+      "ROS",
+      "Gazebo",
+      "Isaac Sim",
+      "OpenCV",
+      "Git",
+      "PCL"
+    ]
+  }
+]

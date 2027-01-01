@@ -1,0 +1,78 @@
+<defs>
+  <clipPath id="monitor-display">
+    <path d="M338 373L512 369V476L333 474Z"/>
+  </clipPath>
+  <clipPath id="duck-in-front">
+    <path d="M369 477V466L370 461L372 457L376 453L381 451L397 445L406 443H420L425 444L430 446L434 450L437 456L438 462V469L430 477Z"/>
+  </clipPath>
+  <linearGradient id="sim-sky" x2="0" y2="1">
+    <stop stop-color="#29253e"/>
+    <stop offset="1" stop-color="#585579"/>
+  </linearGradient>
+  <g id="sim-joint">
+    <path fill="#18182c" d="M-4 -6H4V-4H6V4H4V6H-4V4H-6V-4H-4Z"/>
+    <path fill="#a7ed49" d="M-2 -4H2V-2H4V2H2V4H-2V2H-4V-2H-2Z"/>
+    <path fill="#466557" d="M-2 -2H2V2H-2Z"/>
+  </g>
+</defs>
+
+<g clip-path="url(#monitor-display)">
+  <!-- The editor follows the sloping left edge of the monitor. -->
+  <path fill="#201d36" d="M332 368H512V477H332Z"/>
+  <g transform="matrix(1 -.018 -.05 1 338 373)">
+    <path fill="#181925" d="M0 0H83V102H0Z"/>
+    <path fill="#322c42" d="M0 0H82V9H0ZM0 60H82V68H0Z"/>
+    <path fill="#fab078" d="M3 3H7V6H3ZM10 4H25V6H10ZM5 12H17V14H5ZM5 24H12V26H5ZM19 30H28V32H19ZM23 42H37V44H23ZM12 48H24V50H12Z"/>
+    <path fill="#f6708e" d="M31 3H36V6H31ZM20 12H32V14H20ZM5 18H20V20H5ZM14 24H31V26H14ZM12 30H17V32H12ZM18 36H33V38H18ZM26 48H41V50H26ZM5 54H20V56H5Z"/>
+    <path fill="#e2bf96" d="M40 4H52V6H40ZM24 18H36V20H24ZM35 24H53V26H35ZM31 30H42V32H31ZM35 36H47V38H35ZM18 42H21V44H18ZM44 48H52V50H44ZM23 54H32V56H23Z"/>
+    <path fill="#73c3cc" d="M35 12H49V14H35ZM38 18H56V20H38ZM46 30H60V32H46ZM49 36H57V38H49ZM40 42H46V44H40ZM35 54H48V56H35Z"/>
+    <path fill="#76dcad" d="M4 63H18V65H4ZM4 71H7V73H4ZM10 71H21V73H10ZM4 76H7V78H4ZM10 76H25V78H10ZM4 81H7V83H4ZM10 81H17V83H10ZM4 86H7V88H4ZM10 86H22V88H10Z"/>
+    <path fill="#7d7899" d="M24 71H36V73H24ZM39 71H53V73H39ZM28 76H37V78H28ZM20 81H31V83H20ZM25 86H35V88H25Z"/>
+    <path class="cursor" fill="#92f4ab" d="M4 94H9V96H4Z"/>
+  </g>
+
+  <!-- Isaac Sim viewport, floor grid and XYZ gizmo -->
+  <g transform="translate(412 371) skewY(-1)">
+    <path fill="#121325" d="M0 0H101V107H0Z"/>
+    <path fill="#38394c" d="M1 0H101V13H1Z"/>
+    <path fill="#abed40" d="M5 3H13V11H5Z"/>
+    <path fill="#283932" d="M7 5H11V9H7Z"/>
+    <path fill="#a3a3bb" d="M17 5H29V7H17ZM32 5H37V7H32ZM40 5H47V7H40Z"/>
+    <path fill="#b3ed56" d="M56 3L63 7L56 11Z"/>
+    <path fill="#959bb6" d="M68 4H70V10H68ZM72 4H74V10H72ZM80 4H86V10H80Z"/>
+    <path fill="url(#sim-sky)" d="M2 14H101V58H2Z"/>
+    <path fill="#38364f" d="M2 58H101V98H2Z"/>
+    <g fill="none" stroke="#706889" opacity=".75">
+      <path d="M2 59H101M2 63H101M2 69H101M2 77H101M2 88H101"/>
+      <path d="M11 58L2 64M23 58L2 81M35 58L16 98M47 58L45 98M59 58L75 98M71 58L101 91M83 58L101 72M95 58L101 61"/>
+    </g>
+    <path stroke="#6eacfc" d="M12 32V18"/>
+    <path stroke="#82d899" d="M12 32L5 36"/>
+    <path stroke="#ff777f" d="M12 32L21 35"/>
+    <path fill="#24253b" d="M13 76L41 70L61 74L38 82ZM54 79L76 73L92 78L72 84Z"/>
+
+    <!-- White manipulator with green joint caps, poised over the pick target. -->
+    <path fill="#202038" d="M16 76V70H19V62H24V56H37V63H42V70H45V77H16Z"/>
+    <path fill="#8e9db9" d="M19 70H41V75H19ZM22 63H39V70H22Z"/>
+    <path fill="#eef3ff" d="M21 70H34V73H21ZM23 63H33V69H23Z"/>
+    <path stroke="#212138" stroke-width="14" fill="none" d="M30 58L41 30L69 43"/>
+    <path stroke="#a2b3c8" stroke-width="11" fill="none" d="M30 58L41 30L69 43"/>
+    <path stroke="#f5f2ff" stroke-width="6" fill="none" d="M28 57L39 28L69 41"/>
+    <path stroke="#647590" stroke-width="3" d="M30 42L41 46"/>
+    <path stroke="#9ee23b" stroke-width="3" d="M50 32L60 37"/>
+    <path fill="#1a192d" d="M65 43H73V53H79V63H74V57H64V63H59V53H65Z"/>
+    <path fill="#d6e3f4" d="M61 54H77V62H75V56H63V62H61Z"/>
+    <use href="#sim-joint" x="30" y="58"/>
+    <use href="#sim-joint" x="41" y="30"/>
+    <use href="#sim-joint" transform="translate(69 43) scale(.82)"/>
+    <path fill="#629f2d" d="M61 68L69 64L77 68V78L69 82L61 78Z"/>
+    <path fill="#a7e948" d="M61 68L69 72V82L61 78Z"/>
+    <path fill="#dcff87" d="M61 68L69 64L77 68L69 72Z"/>
+
+    <path fill="#29273f" d="M2 89H101V104H2Z"/>
+    <path stroke="#706988" stroke-dasharray="1 4" stroke-width="4" d="M5 93H100"/>
+    <path fill="#a1de5a" d="M21 90H26V93H24V99H23V93H21Z"/>
+  </g>
+</g>
+<!-- In daylight the standing robot's head overlaps the bottom edge of the display. -->
+<use class="day-detail" href="#day-art" clip-path="url(#duck-in-front)"/>

@@ -1,0 +1,105 @@
+.page-content {
+  --panel: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  --done: #80dfb7;
+  --gold: #ffd26f;
+  color: var(--copy);
+  line-height: 1.7;
+  padding-bottom: 2rem;
+}
+[data-theme="light"] .page-content { --done: #16745a; --gold: #92600b; }
+.journal:has(.page-content) { min-width: 0; }
+.page-heading {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.page-heading h1 {
+  position: static;
+  font: clamp(2.7rem, 4.6vw, 4.8rem)/1 var(--pixel);
+}
+.page-heading h1:lang(ko) { font-size: clamp(2rem, 3.6vw, 3.8rem); line-height: 1.25; }
+.page-heading p, .page-heading time { display: block; margin-top: .55rem; }
+.page-content a, .card-cta, .retro-tab.active { color: var(--accent); }
+.page-content a:hover, .project-card:hover .card-cta { text-decoration: underline; }
+.page-content :is(h2, h3, strong), .project-section-title { color: var(--ink); }
+.page-content h2 { margin: 1.6em 0 .7em; }
+.page-content h2[id] { scroll-margin-top: calc(var(--bar) + 1rem); }
+.page-content :is(img, video) { max-width: 100%; }
+.page-content p + p, .page-content p + img { margin-top: 1em; }
+.page-content li + li { margin-top: .6em; }
+.page-content pre, .page-content table { display: block; overflow-x: auto; }
+.page-content pre, .page-content blockquote {
+  margin: 1em 0;
+  background: var(--panel);
+  padding: 1em;
+  border-left: 3px solid var(--accent);
+}
+.blog-tags, .blog-pager, .modal-links, .retro-tabs, .project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.blog-tags, .modal-links { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem; }
+.blog-pager, .retro-list { padding: 0; list-style: none; }
+.blog-pager { justify-content: space-between; }
+.video-grid, .project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.4rem;
+}
+.video-card { margin: 0; }
+.video-card video { width: 100%; }
+
+/* Collection cards and the shared detail window. */
+.project-section-title { font-size: 1.3rem; font-weight: 600; margin-bottom: 1em; }
+.project-card, .retro-item, .study-empty {
+  background: var(--panel);
+  padding: clamp(1rem, 1.6vw, 1.6rem);
+  border: 1px solid var(--line);
+  box-shadow: 4px 4px var(--line);
+}
+.project-card, .card-face { display: flex; flex-direction: column; align-items: start; gap: .8rem; }
+.project-card { position: relative; }
+.card-face { flex: 1; width: 100%; }
+.project-card:hover, .project-card:focus-within { border-color: var(--accent); }
+.card-face h3, .retro-item-title { margin: 0; font-size: 1.35rem; line-height: 1.3; }
+.card-preview { display: block; width: 100%; max-height: 15rem; object-fit: contain; }
+.card-face .card-preview { height: 9rem; }
+.card-cta { margin-top: auto; font-weight: 600; }
+.card-cta::after { content: ""; position: absolute; inset: 0; }
+.project-meta, .page-content time, .retro-item-date { font-size: .9rem; }
+.project-status, .retro-category-badge { font: .85rem "Galmuri11", sans-serif; color: var(--accent); }
+.project-status::before, .retro-category-badge::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background: currentColor;
+}
+.status-done { color: var(--done); }
+.project-tags span, .tag-btn, .retro-tab {
+  display: inline-block;
+  padding: .15rem .6rem;
+  border: 1px solid var(--line);
+  font-size: .9rem;
+}
+.award-badge, .tag-boj-gold { color: var(--gold); }
+.award-badge { display: inline-block; font-size: .85rem; }
+.project-dialog { max-height: 86dvh; overscroll-behavior: contain; }
+.project-dialog form { gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.project-dialog h2 { display: block; font: 600 1.4rem/1.4 "Segoe UI", sans-serif; border: 0; padding: 0; margin: 0; }
+.modal-content .card-preview { margin-bottom: 1em; }
+.modal-content .project-meta, .modal-content .project-tags { margin-top: .6rem; }
+.modal-content ul { padding-left: 1.25em; color: var(--copy); }
+.modal-links { gap: 1.5rem; }
+
+/* Study and Posts */
+.retro-tab.active { border-color: var(--accent); background: var(--panel); }
+.retro-list .retro-item + .retro-item { margin-top: 1.4rem; }
+.retro-item-title { display: block; font-weight: 600; margin: .45rem 0; }
+.retro-excerpt { margin-top: .7rem; }
+.retro-empty, .study-empty { padding: 3rem 1rem; text-align: center; }
+.retro-empty:not(.visible) { display: none; }
+.study-empty svg { margin-bottom: .8rem; }

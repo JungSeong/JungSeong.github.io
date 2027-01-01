@@ -15,15 +15,23 @@
   }
 
   function toggle() {
-    var current = document.documentElement.getAttribute('data-theme');
-    applyTheme(current === DARK ? LIGHT : DARK);
+    function switchTheme() {
+      var current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === DARK ? LIGHT : DARK);
+    }
+
+    if (document.startViewTransition && document.querySelector('.lab') &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(switchTheme);
+    } else {
+      switchTheme();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     var stored = localStorage.getItem(STORAGE_KEY);
-    var preferred = stored
-      ? stored
-      : window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK : LIGHT;
+    var preferred = stored || document.documentElement.dataset.defaultTheme ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK : LIGHT);
     applyTheme(preferred);
     var btn = document.getElementById('dark-mode-toggle');
     if (btn) btn.addEventListener('click', toggle);

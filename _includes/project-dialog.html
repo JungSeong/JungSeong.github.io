@@ -1,0 +1,51 @@
+<dialog class="project-dialog" aria-labelledby="modal-title">
+  <form method="dialog">
+    <h2 id="modal-title"></h2>
+    <button aria-label="Close" data-aria-label-en="Close" data-aria-label-ko="닫기">×</button>
+  </form>
+  <div class="modal-content"></div>
+  <div class="modal-links">
+    <a class="repository" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="docs" data-i18n data-en="Docs →" data-ko="문서 →">Docs →</a>
+    <a class="profile" target="_blank" rel="noopener"></a>
+  </div>
+</dialog>
+<script>
+  const modal = document.querySelector('.project-dialog');
+  modal.addEventListener('click', event => {
+    const box = modal.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) modal.close();
+  });
+  document.querySelectorAll('.project-card').forEach(card => {
+    const data = card.dataset;
+    const preview = new Image();
+    if (data.image) {
+      preview.alt = '';
+      preview.className = 'card-preview';
+      preview.src = data.image;
+      card.querySelector('.card-face').prepend(preview);
+    }
+    card.querySelector('.card-cta').onclick = () => {
+      modal.querySelector('h2').replaceChildren(...card.querySelector('h3').cloneNode(true).childNodes);
+      const content = modal.querySelector('.modal-content');
+      content.replaceChildren();
+      if (data.image) content.append(preview.cloneNode());
+      for (const selector of ['.project-status', '.project-meta', '.project-tags', '.card-details ul']) {
+        content.append(card.querySelector(selector).cloneNode(true));
+      }
+      modal.querySelector('.repository').href = data.github;
+      const docs = modal.querySelector('.docs');
+      docs.hidden = !data.docs;
+      if (data.docs) docs.href = data.docs;
+      const profile = modal.querySelector('.profile');
+      profile.hidden = !data.profileUrl;
+      if (data.profileUrl) {
+        profile.href = data.profileUrl;
+        profile.textContent = document.documentElement.lang === 'ko' ? data.profileLabelKo : data.profileLabel;
+      }
+      modal.showModal();
+      modal.scrollTop = 0;
+    };
+  });
+</script>

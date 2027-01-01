@@ -1,69 +1,107 @@
 ---
-layout: page
+layout: tokyo
 title: Seongwon Jang
 title_ko: 장성원
-subtitle: CV · LLM · Robotics
-subtitle_ko: CV · LLM · Robotics
+subtitle: Physical AI & Robotics SW Engineer
+share-img: /assets/tokyo/midnight-lab.webp
 ---
 
-<div style="max-width: 720px; margin: 0 auto;">
-
-  <p>
-    <span data-lang-panel="en">
-      Hi! I'm a graduate of Sejong University, where I majored in Electronics and Information Engineering.
-      My interests lie in Computer Vision, LLMs, and Robotics, and I have worked on projects spanning robot perception and AI model development.
-      I also completed an undergraduate research internship at the <a
-        href="https://sites.google.com/view/uailab/home/">Ubiquitous AI Lab</a>, under the supervision of Professor <a
-        href="https://taesikgong.com/">Taesik Gong</a>.
-      Recently, I participated in AI competitions, including the <a
-        href="https://dacon.io/competitions/official/236686/overview/description">Structural Stability Physical Reasoning
-        AI Competition</a> and the <a href="https://www.intrinsic.ai/events/ai-for-industry-challenge">AI for Industry
-        Challenge</a>.
-      Currently, I'm seeking an AI/Robotics engineering role where I can apply my experience in Computer Vision, LLM
-      Fine-Tuning, and Robot Software to practical products.
-    </span>
-    <span data-lang-panel="ko" hidden>
-      안녕하세요! 저는 세종대학교 전자정보통신공학부 졸업생입니다. 저는 Computer Vision, LLM, Robotics 분야에 관심을 두고 있습니다.
-      지금까지 로봇 인지, AI 모델 개발 및 웹 서비스 개발을 아우르는 프로젝트를 수행해 왔고, <a
-        href="https://sites.google.com/view/uailab/home/">Ubiquitous AI Lab</a>에서 <a
-        href="https://taesikgong.com/">Taesik Gong</a> 교수님의 지도 아래 학부 연구생 인턴십을 경험했습니다.
-      최근에는 <a href="https://dacon.io/competitions/official/236686/overview/description">Structural Stability Physical
-        Reasoning AI Competition</a>과 <a href="https://www.intrinsic.ai/events/ai-for-industry-challenge">AI for Industry
-        Challenge</a>를 포함한 AI 경진 대회에 참여했습니다.
-      현재는 Computer Vision, LLM Fine-Tuning, Robot Software 경험을 실제 제품에 적용할 수 있는 AI/Robotics 엔지니어링 직무를 찾고 있습니다.
-    </span>
-  </p>
-
-  <!-- CTA 버튼 -->
-  <div style="display: flex; gap: 0.5rem; margin: 1.5rem 0; flex-wrap: wrap;">
-    <a href="https://www.linkedin.com/in/seongwonjang" target="_blank" style="
-      display: inline-block;
-      padding: 0.35rem 0.9rem;
-      background-color: #0077B5;
-      color: #fff;
-      border-radius: 4px;
-      font-weight: 600;
-      font-size: 0.8rem;
-      text-decoration: none;
-      transition: background 0.2s;
-    " onmouseover="this.style.backgroundColor='#005f8f'" onmouseout="this.style.backgroundColor='#0077B5'">
-      <i class="fa fa-linkedin" aria-hidden="true"></i> LinkedIn
+<section class="hero" aria-labelledby="name">
+  <h1 id="name" data-i18n data-en="{{ page.title }}" data-ko="{{ page.title_ko }}">{{ page.title }}</h1>
+  <p>{{ page.subtitle }}</p>
+  {% assign social = site.social-network-links %}
+  <div class="profiles">
+    <a class="cv" href="{{ '/CV/seongwon-resume.pdf' | relative_url }}" target="_blank" rel="noopener">
+      {% include_relative assets/tokyo/file-lines.svg %}CV
     </a>
-    <a href="/CV/seongwon-resume.pdf" style="
-      display: inline-block;
-      padding: 0.35rem 0.9rem;
-      background-color: #E8740C;
-      color: #fff;
-      border-radius: 4px;
-      font-weight: 600;
-      font-size: 0.8rem;
-      text-decoration: none;
-      transition: background 0.2s;
-    " onmouseover="this.style.backgroundColor='#c96200'" onmouseout="this.style.backgroundColor='#E8740C'">
-      <i class="fa fa-file-text"></i> CV
+    <a class="email" href="mailto:{{ social.email }}" title="{{ social.email }}">
+      <img alt="" src="{{ '/assets/tokyo/email.svg' | relative_url }}">Email
+    </a>
+    <a class="github" href="https://github.com/{{ social.github }}" target="_blank" rel="noopener">
+      <img alt="" src="{{ '/assets/tokyo/github.svg' | relative_url }}">GitHub
+    </a>
+    <a class="linkedin" href="https://www.linkedin.com/in/{{ social.linkedin }}/" target="_blank" rel="noopener">
+      <img alt="" src="{{ '/assets/tokyo/linkedin.svg' | relative_url }}">LinkedIn
+    </a>
+    <a class="kaggle" href="https://www.kaggle.com/{{ social.kaggle }}" target="_blank" rel="noopener">
+      <img alt="" src="{{ '/assets/tokyo/kaggle.svg' | relative_url }}">Kaggle
     </a>
   </div>
+</section>
 
-  <hr>
+<section class="bio" aria-label="About me" data-aria-label-en="About me" data-aria-label-ko="자기소개">
+  <p data-lang-panel="en">
+    I’m a Physical AI & Robotics SW Engineer at <a href="https://tommoro.ai/">Tommoro Robotics</a>.
+    Previously, I worked as an undergraduate researcher in the <a href="https://sites.google.com/view/uailab/home/">Ubiquitous AI Lab</a> at UNIST
+    under the supervision of Professor <a href="https://taesikgong.com/">Taesik Gong</a>.
+  </p>
+  <p data-lang-panel="ko" hidden>
+    <a href="https://tommoro.ai/">Tommoro Robotics</a>에서 Physical AI & Robotics SW Engineer 직무로 일하고 있습니다. 회사에 오기 이전에는, UNIST <a href="https://sites.google.com/view/uailab/home/">Ubiquitous AI Lab</a>에서 <a href="https://taesikgong.com/">Taesik Gong 교수님</a>의 지도를 받으며 학부 연구생으로 활동했습니다.
+  </p>
+  <div id="bio-extra" hidden>
+    <p data-lang-panel="en">
+      I earned my B.S. in Electronic Information and Communication Engineering from <a href="https://en.sejong.ac.kr/eng/index.do">Sejong University</a>.
+      Since then, I’ve taken part in several physical AI and computer vision competitions, including the
+      <a href="https://dacon.io/competitions/official/236686/overview/description">Structural Stability Physical Reasoning AI Competition</a>,
+      the <a href="https://www.intrinsic.ai/events/ai-for-industry-challenge">AI for Industry Challenge</a>,
+      and the <a href="https://www.cjlogistics.com/ko/newsroom/news/NR_00001351">CJ Logistics Future Technology Challenge 2026</a>.
+    </p>
+    <p data-lang-panel="ko" hidden>
+      <a href="https://en.sejong.ac.kr/eng/index.do">세종대학교</a>에서 전자정보통신공학을 전공하고 학사 학위를 받았습니다. 졸업 후에는 <a href="https://dacon.io/competitions/official/236686/overview/description">구조물 안정성 물리 추론 AI 경진대회</a>, <a href="https://www.intrinsic.ai/events/ai-for-industry-challenge">AI for Industry Challenge</a>,
+      <a href="https://www.cjlogistics.com/ko/newsroom/news/NR_00001351">CJ대한통운 미래기술챌린지 2026</a> 등 피지컬 AI와 컴퓨터 비전 분야의 경진대회에 참가했습니다.
+    </p>
+  </div>
+  <button id="bio-toggle" class="more-toggle" aria-expanded="false" aria-controls="bio-extra">
+    <span data-i18n data-en="More about me" data-ko="자기소개 더 보기">More about me</span>
+    <span data-i18n data-en="Show less" data-ko="자기소개 접기">Show less</span>
+  </button>
+</section>
 
-</div>
+<section class="research-goal" aria-labelledby="research-title">
+  <h2 id="research-title">
+    <img alt="" src="{{ '/assets/tokyo/research.svg' | relative_url }}">
+    Research Goal
+  </h2>
+  <!-- Research Goal 본문을 각 언어의 문단 안에 작성하세요. 줄바꿈은 그대로 표시됩니다. -->
+  <p data-lang-panel="en"></p>
+  <p data-lang-panel="ko" hidden></p>
+  {% assign statement = site.static_files | where: "path", "/CV/research_statement.pdf" | first %}
+  <div class="statement-row">
+    {% if statement %}
+      <a class="statement" href="{{ statement.path | relative_url }}" target="_blank" rel="noopener"
+         data-i18n data-en="Detailed Research Statements" data-ko="상세 연구계획서">Detailed Research Statements</a>
+    {% else %}
+      <button class="statement" type="button" disabled
+              data-i18n data-en="Detailed Research Statements" data-ko="상세 연구계획서">Detailed Research Statements</button>
+      <small data-i18n data-en="Coming soon" data-ko="준비 중">Coming soon</small>
+    {% endif %}
+  </div>
+  <h3 data-i18n data-en="Research Interests" data-ko="연구 관심 분야">Research Interests</h3>
+  <ul>
+    <li>Cross-Embodiment</li>
+    <li>Real2Sim2Real</li>
+    <li>PEFT, Quantization</li>
+  </ul>
+</section>
+
+{% include life-graph.html %}
+
+<section class="tech-stack" aria-labelledby="stack-title">
+  <h2 id="stack-title">
+    <img class="night" alt="" src="{{ '/assets/tokyo/tech-stack-dark.svg' | relative_url }}#stack">
+    <img class="day" alt="" src="{{ '/assets/tokyo/tech-stack-light.svg' | relative_url }}#stack">
+    Tech Stack
+  </h2>
+  {% for group in site.data.tech_stack %}
+    <h3>{{ group.title }}</h3>
+    <ul class="{{ group.title | downcase }}">
+      {% for item in group.items %}
+        {% assign view = group.title | append: '-' | append: forloop.index0 %}
+        <li>
+          <img class="night" alt="{{ item | escape }}" src="{{ '/assets/tokyo/tech-stack-dark.svg' | relative_url }}#{{ view }}">
+          <img class="day" alt="{{ item | escape }}" src="{{ '/assets/tokyo/tech-stack-light.svg' | relative_url }}#{{ view }}">
+        </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+</section>

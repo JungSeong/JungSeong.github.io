@@ -1,0 +1,112 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en" data-default-theme="dark">
+{% include head.html %}
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <img src="{{ '/assets/tokyo/kasane-teto.svg' | relative_url }}" width="44" height="36" alt="">
+      {{ site.title }}
+    </a>
+    <nav aria-label="Main">
+      {% assign current = page.url %}
+      {% if page.layout == 'post' or page.url == '/retrospective/' %}
+        {% assign current = '/posts/' %}
+        {% if page.tags contains 'study' %}
+          {% assign current = '/study/' %}
+        {% elsif page.tags contains 'hobby' %}
+          {% assign current = '/hobby/' %}
+        {% endif %}
+      {% endif %}
+      {% for item in site.navbar-links %}
+        <a href="{{ item[1] | relative_url }}"{% if current contains item[1] %} aria-current="page"{% endif %}>{{ item[0] }}</a>
+      {% endfor %}
+    </nav>
+    <div class="tools">
+      <button id="open-search" aria-label="Search" data-aria-label-ko="검색" data-aria-label-en="Search">
+        <img src="{{ '/assets/tokyo/search.svg' | relative_url }}" width="24" height="24" alt="">
+      </button>
+      <button id="language-toggle">KO / EN</button>
+      <button id="dark-mode-toggle">☀</button>
+    </div>
+  </header>
+
+  <dialog aria-labelledby="search-label">
+    <form method="dialog">
+      <label id="search-label" for="query" data-i18n data-en="Search" data-ko="검색">Search</label>
+      <button aria-label="Close" data-aria-label-ko="닫기" data-aria-label-en="Close">×</button>
+    </form>
+    <input id="query" type="search" autofocus>
+    <div class="results">
+      {% assign searchable = site.posts | concat: site.html_pages %}
+      {% for entry in searchable %}
+        {% if entry.title and entry.url != '/404.html' and entry.url != '/retrospective/' %}
+          <a href="{{ entry.url | relative_url }}" data-i18n data-en="{{ entry.title | escape }}"
+             data-ko="{{ entry.title_ko | default: entry.title | escape }}">{{ entry.title | escape }}</a>
+        {% endif %}
+      {% endfor %}
+      <p hidden data-i18n data-en="No results" data-ko="검색 결과가 없습니다.">No results</p>
+    </div>
+  </dialog>
+
+  <div class="workspace">
+    <div class="lab">
+      <div class="scene">
+        <img src="{{ '/assets/tokyo/midnight-lab.webp' | relative_url }}" alt="">
+        <img class="sunny" src="{{ '/assets/tokyo/sunny-lab.webp' | relative_url }}" alt="">
+        {% include tokyo-daylight.svg %}
+        <canvas class="weather" width="512" height="768" aria-hidden="true"></canvas>
+        {% include tokyo-studio.svg %}
+        <span class="steam" aria-hidden="true"></span>
+        <button class="duck" aria-label="Say hello to MicroDuck" data-aria-label-en="Say hello to MicroDuck" data-aria-label-ko="MicroDuck에게 인사하기">
+          <svg aria-hidden="true" class="sleep" viewBox="0 0 34 25" shape-rendering="crispEdges">
+            <defs>
+              <path id="pixel-z" fill="currentColor" d="M0 0H7V3H6V4H5V5H4V6H3V7H7V9H0V6H1V5H2V4H3V3H4V2H0Z"/>
+            </defs>
+            <use href="#pixel-z" x="1" y="15"/>
+            <use href="#pixel-z" transform="translate(10 8) scale(1.22)"/>
+            <use href="#pixel-z" transform="translate(22 1) scale(1.5)"/>
+          </svg>
+          <span aria-hidden="true" class="heart"></span>
+        </button>
+      </div>
+    </div>
+    <div class="journal">
+      <main>{{ content }}</main>
+    </div>
+  </div>
+
+  {% for script in site.site-js %}
+    <script src="{{ script | relative_url }}"></script>
+  {% endfor %}
+  <script src="{{ '/assets/js/tokyo-weather.js' | relative_url }}"></script>
+  <script>
+    const bio = document.querySelector('#bio-extra');
+    const toggleBio = document.querySelector('#bio-toggle');
+    toggleBio?.addEventListener('click', () => {
+      bio.hidden = !bio.hidden;
+      toggleBio.setAttribute('aria-expanded', String(!bio.hidden));
+    });
+
+    const duck = document.querySelector('.duck');
+    let greeting;
+    duck.onclick = () => {
+      duck.classList.add('greeting');
+      clearTimeout(greeting);
+      greeting = setTimeout(() => duck.classList.remove('greeting'), 1500);
+    };
+
+    const search = document.querySelector('dialog[aria-labelledby="search-label"]');
+    const query = document.querySelector('#query');
+    document.querySelector('#open-search').onclick = () => search.showModal();
+    query.oninput = () => {
+      const term = query.value.trim().toLowerCase();
+      for (const link of search.querySelectorAll('a')) {
+        link.hidden = ![link.dataset.en, link.dataset.ko].some(title => title.toLowerCase().includes(term));
+      }
+      search.querySelector('p').hidden = !!search.querySelector('a:not([hidden])');
+    };
+  </script>
+</body>
+</html>

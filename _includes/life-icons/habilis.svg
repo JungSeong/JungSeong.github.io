@@ -1,0 +1,14 @@
+<svg class="commit habilis" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <path fill="#a7f5ff" d="M6 2h2v1h-2zM16 2h2v1h-2z"/>
+  <path fill="#52d6ea" d="M8 2h2v2h-2zM14 2h2v2h-2zM6 3h2v1h-2zM10 3h1v3h-1zM13 3h1v3h-1zM16 3h2v1h-2zM5 4h1v2h-1zM9 4h1v2h-1zM14 4h1v2h-1zM18 4h1v2h-1zM4 5h1v1h-1zM11 5h2v1h-2zM19 5h1v1h-1z"/>
+  <path fill="#86eaff" d="M4 4h1v1h-1zM19 4h1v1h-1z"/>
+  <path fill="#58bdeb" d="M4 6h4v2h-4zM11 6h2v3h-2zM16 6h4v2h-4zM2 7h2v2h-2zM20 7h2v2h-2zM4 8h1v1h-1zM6 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1z"/>
+  <path fill="#d1e4ff" d="M7 8h2v2h-2zM15 8h2v2h-2z"/>
+  <path fill="#739ce5" d="M1 9h2v3h-2zM11 9h2v4h-2zM21 9h2v3h-2zM3 11h6v2h-6zM15 11h6v2h-6z"/>
+  <path fill="#9581e3" d="M2 13h3v2h-3zM11 13h2v1h-2zM19 13h3v2h-3zM1 15h2v1h-2zM21 15h2v1h-2z"/>
+  <path fill="#ead4ff" d="M7 15h2v2h-2zM15 15h2v2h-2z"/>
+  <path fill="#b16cd5" d="M1 16h2v2h-2zM5 16h2v3h-2zM17 16h2v3h-2zM21 16h2v2h-2zM3 17h2v2h-2zM19 17h2v2h-2zM9 18h2v2h-2zM13 18h2v2h-2z"/>
+  <path fill="#f1a7ee" d="M5 19h2v1h-2zM17 19h2v1h-2z"/>
+  <path fill="#d260c9" d="M5 20h6v1h-6zM13 20h6v1h-6zM7 21h3v1h-3zM14 21h3v1h-3z"/>
+  <path class="charge" fill="none" stroke="#fff" stroke-width="1.5" pathLength="100" d="M12 14V5H10V3H5V8H2V12H4V14H2V17H6V21H10V18 M12 14V5H14V3H19V8H22V12H20V14H22V17H18V21H14V18"/>
+</svg>

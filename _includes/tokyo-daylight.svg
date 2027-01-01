@@ -1,0 +1,74 @@
+<svg class="daylight" viewBox="0 0 512 768" aria-hidden="true" shape-rendering="crispEdges">
+  <defs>
+    <!-- Keep clouds behind the skyline, tower and window frame. -->
+    <clipPath id="sky">
+      <path d="M308 39L512 2V174H486L475 153L469 60H463L455 151H448V166H378V128H364V113L308 96Z"/>
+    </clipPath>
+    <path id="cloud" fill="#fff" d="M0 12H5V9H13V6H16V2H21V0H30V3H34V8H42V10H48V12H56V14H0Z"/>
+    <clipPath id="sunlit-room">
+      <!-- Left wall, desktop, chair back and seat. -->
+      <path d="M0 203L132 227V274L88 324L61 481H0Z M111 347L146 310V416L127 441V479H81Z
+        M42 590H135V578H162L156 595L251 590V577H273L240 598L475 593L366 609L340 629L42 615Z
+        M375 619L457 610L441 661L369 706L350 698Z M218 699L270 691L322 704V724L219 703Z"/>
+    </clipPath>
+    <path id="leaves" d="M0 24H5V19H13V16H24V20H20V24H13V27H0Z
+      M22 13H25V6H31V3H39V9H35V13H30V16H22Z M33 20H45V16H55V22H51V25H41V28H33Z
+      M58 8H64V4H76V8H72V12H58Z M61 26H68V23H82V28H76V32H61Z"/>
+    <linearGradient id="sunbeam" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#fffef1" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#ffe6a1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="window-glass" x2="1" y2="1">
+      <stop stop-color="#edffff" stop-opacity=".44"/>
+      <stop offset=".65" stop-color="#689bda" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#334287" stop-opacity=".47"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#sky)">
+    <g class="clouds" opacity=".76">
+      <use href="#cloud" x="239" y="41"/>
+      <use href="#cloud" x="134" y="121"/>
+      <use href="#cloud" x="376" y="121"/>
+      <use href="#cloud" x="481" y="41"/>
+    </g>
+  </g>
+  <!-- The upper sash swings into the room from the center mullion. -->
+  <g class="casement">
+    <path fill="url(#window-glass)" d="M310 41L380 3V263L310 238Z"/>
+    <path fill="#f8ffff" opacity=".32" d="M311 93L381 19V44L311 118Z M311 126L381 52V57L311 131Z M311 211L381 137V146L311 220Z"/>
+    <path fill="#31203c" fill-rule="evenodd" d="M302 34L397 -16V283L302 247Z M313 43V235L378 257V7Z"/>
+    <path fill="#805a61" d="M304 36L383 -6V-1L310 40V238L383 263V273L304 244Z"/>
+    <path fill="#452f48" d="M380 0H390V277L380 273Z"/>
+    <path fill="#b87968" d="M390 0H396V280L390 277Z"/>
+    <path fill="#ffd499" d="M304 34L376 -4H384L305 38Z M310 235L381 259V263L310 238Z M393 0H397V280H393Z"/>
+    <path fill="#fff9dd" d="M378 8H380V259H378Z M395 0H397V180H395Z"/>
+    <path fill="#281b37" d="M298 51H310V70H298Z M298 214H310V233H298Z M382 116H393V149H382Z"/>
+    <path fill="#ae7d79" d="M301 52H306V67H301Z M301 215H306V230H301Z M384 118H390V144H384Z"/>
+    <path fill="#342744" d="M386 126H406V159H397V137H386Z"/>
+    <path fill="#e49a66" d="M387 126H405V154H400V132H387Z"/>
+    <path fill="#fff4b9" d="M387 125H406V128H387Z M403 128H406V152H403Z"/>
+  </g>
+  <g class="sunbeams" fill="url(#sunbeam)">
+    <path d="M512 -5L121 301L43 314Z M519 0L149 495L43 509Z M529 1L247 561L279 559Z"/>
+  </g>
+  <g clip-path="url(#sunlit-room)">
+    <g class="window-shadow" fill="#392e62">
+      <path d="M-12 383L150 221V245L-12 407Z M-12 473L150 311V325L-12 487Z
+        M26 619L194 575H228L60 619Z M174 635L346 575H367L195 635Z M336 708L484 580H512L364 708Z"/>
+    </g>
+    <g class="canopy" fill="#302559">
+      <use href="#leaves" transform="translate(8 241) rotate(-30) scale(1.5)"/>
+      <use href="#leaves" transform="translate(-12 385) rotate(-30)"/>
+      <use href="#leaves" transform="translate(61 436) rotate(-32)"/>
+      <use href="#leaves" x="80" y="586"/>
+      <use href="#leaves" x="243" y="592"/>
+      <use href="#leaves" transform="translate(355 644) rotate(-22)"/>
+    </g>
+    <g class="dapple" fill="#ffefb5">
+      <use href="#leaves" transform="translate(35 309) rotate(-34)"/>
+      <use href="#leaves" x="164" y="581"/>
+      <use href="#leaves" x="289" y="597"/>
+      <use href="#leaves" x="215" y="684"/>
+    </g>
+  </g>
+</svg>

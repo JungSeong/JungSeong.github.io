@@ -1,0 +1,94 @@
+# Newest first. Use quoted dates at their known precision. Omit end for milestones.
+- title: Tommoro Robotics
+  icon: habilis
+  type: experience
+  role: Physical AI & Robotics SW Engineer
+  start: "2026.10.19"
+  end: present
+  en: "On the Agent Team in Seoul, I built the data collector for a bimanual humanoid and recorded 1,200 successful demonstrations."
+  ko: "서울의 에이전트 팀에서 양팔 휴머노이드의 데이터 자동 수집기를 구현하고 성공 시연 1,200건을 수집했습니다."
+  tags: [ROS 2, VLA, Isaac Sim]
+
+- title: CJ Logistics Future Technology Challenge 2026
+  title_ko: CJ대한통운 미래기술챌린지 2026
+  icon: cj-logistics
+  type: contest
+  start: "2026.06"
+  end: "2026.07"
+  en: "I took part in a four-week challenge to apply AI to real-world logistics problems."
+  ko: "4주 동안 물류 현장의 문제를 AI로 해결하는 경진대회에 참가했습니다."
+  url: https://www.cjlogistics.com/ko/newsroom/news/NR_00001351
+  link_en: Competition overview
+  link_ko: 대회 소개
+
+- title: AI for Industry Challenge
+  icon: intrinsic
+  type: contest
+  start: "2026.04.01"
+  end: "2026.05.15"
+  en: "I led a team working on robotic cable insertion. We used three camera views to locate ports with a median 3D error of 0.302 mm."
+  ko: "로봇 케이블 삽입 과제에서 팀장을 맡았습니다. 세 시점의 카메라 영상으로 포트의 3차원 위치를 추정해 오차 중앙값 0.302 mm를 달성했습니다."
+  tags: [UR5e, ROS 2, Gazebo]
+  url: https://github.com/Team-Physic/aic-physic
+
+- title: Structural Stability Prediction
+  icon: stability
+  type: contest
+  start: "2026.03.01"
+  end: "2026.03.30"
+  en: "I combined front and overhead views with bidirectional cross-attention to predict structural stability, reducing log loss by 48.2% compared with feature fusion."
+  ko: "정면·상단 영상을 양방향 교차 어텐션으로 결합해 구조물의 안정성을 예측했습니다. 특징 융합 방식 대비 로그 손실을 48.2% 줄였습니다."
+  tags: [Vision Modeling, PyTorch]
+  url: https://github.com/whyz-dev/structure-stability
+
+- title: Sejong University
+  icon: sejong
+  title_ko: 세종대학교 졸업
+  type: education
+  start: "2019.03 ~ 2026.02"
+  en: "I graduated with a bachelor's degree in Electronic Information and Communication Engineering in Seoul."
+  ko: "세종대학교 전자정보통신공학과에서 학사 학위를 받았습니다."
+
+- title: Engineer Information Processing
+  icon: engineer
+  title_ko: 정보처리기사
+  type: certification
+  start: "2025.12"
+  en: "I earned the Engineer Information Processing qualification in South Korea."
+  ko: "국가기술자격인 정보처리기사를 취득했습니다."
+
+- title: UNIST Research Internship
+  icon: unist
+  title_ko: UNIST 연구 인턴십
+  type: research
+  start: "2025.07"
+  end: "2025.09"
+  en: "At the Ubiquitous AI Lab in Ulsan, I developed and benchmarked a parameter-efficient way to fine-tune mixture-of-experts models."
+  ko: "울산 UNIST의 Ubiquitous AI Lab에서 MoE 모델의 파라미터 효율 미세 조정 기법을 개발하고 성능을 평가했습니다."
+  tags: [LLM, MoE, Fine-tuning]
+
+- title: RoboDine
+  icon: robodine
+  type: project
+  start: "2025.04.01"
+  end: "2025.06.02"
+  en: "I improved object localization for a robot arm and combined camera and LiDAR data to help a mobile robot avoid obstacles."
+  ko: "로봇팔의 물체 위치 추정 정밀도를 높이고 카메라와 LiDAR 데이터를 결합해 이동 로봇의 장애물 회피 기능을 구현했습니다."
+  tags: [myCobot 280, Pinky, ROS 2]
+  url: /projects/robodine/
+
+- title: ROS 2 & AI Bootcamp · Top Award
+  icon: ros-award
+  title_ko: ROS 2 & AI 부트캠프 최우수상
+  type: award
+  start: "2025"
+  en: "Top Award in the ROS 2 and AI Bootcamp in Autonomous Driving and Robotic Manipulation."
+  ko: "ROS 2 기반 자율주행 및 로봇 제어 AI 부트캠프에서 최우수상을 받았습니다."
+
+- title: IN-JEJU IoT Innovation Challenge · Excellence Award
+  icon: jeju
+  title_ko: IN-JEJU IoT Innovation Challenge 우수상
+  type: award
+  start: "2024"
+  en: "Excellence Award at the IN-JEJU IoT Innovation Challenge."
+  ko: "IN-JEJU IoT Innovation Challenge에서 우수상을 받았습니다."

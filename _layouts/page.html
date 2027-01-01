@@ -1,31 +1,19 @@
 ---
-layout: base
+layout: tokyo
 ---
 
-{% include header.html type="page" %}
-
-<main class="{% if page.full-width %} container-fluid {% else %} container-md {% endif %}">
-  <div class="row">
-    <div class="{% if page.full-width %} col {% else %} col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 {% endif %}">
-      {% if page.before-content %}
-        <div class="before-content">
-          {% for file in page.before-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {{ content }}
-
-      {% if page.after-content %}
-        <div class="after-content">
-          {% for file in page.after-content %}
-            {% include {{ file }} %}
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {% include comments.html %}
-    </div>
-  </div>
-</main>
+<article class="page-content">
+  <header class="page-heading">
+    <h1 data-i18n data-en="{{ page.title | escape }}" data-ko="{{ page.title_ko | default: page.title | escape }}">{{ page.title | escape }}</h1>
+    {% if page.subtitle %}
+      <p data-i18n data-en="{{ page.subtitle | escape }}" data-ko="{{ page.subtitle_ko | default: page.subtitle | escape }}">{{ page.subtitle | escape }}</p>
+    {% endif %}
+    {% if page.layout == 'post' %}
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>
+    {% endif %}
+  </header>
+  {% for file in page.before-content %}{% include {{ file }} %}{% endfor %}
+  {{ content }}
+  {% for file in page.after-content %}{% include {{ file }} %}{% endfor %}
+  {% include comments.html %}
+</article>

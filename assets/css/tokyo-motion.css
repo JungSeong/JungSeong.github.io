@@ -1,0 +1,252 @@
+/* Anchors use the artwork's 2:3 coordinate system. */
+.weather, .daylight, .studio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.weather { image-rendering: pixelated; }
+.daylight { display: none; }
+[data-theme="light"] .daylight { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .daylight > g:not(.casement) { display: none; }
+}
+.studio {
+  --pane: #45314d;
+  --frame: #2f192c;
+  --edge: #6d3b48;
+  --shell: #c37c81;
+  --rim: #ffc074;
+  --joint: #dc8352;
+}
+[data-theme="light"] .studio {
+  --pane: #a5cfe2;
+  --frame: #473244;
+  --edge: #ffcb91;
+  --shell: #dfbfc5;
+  --rim: #fff6dd;
+  --joint: #cea08d;
+}
+.lamp { opacity: 0; }
+[data-theme="light"] .lamp { display: none; }
+.day-detail { opacity: 0; }
+[data-theme="light"] .day-detail { opacity: 1; }
+.scene.paused *, .scene.paused *::before, .scene.paused *::after { animation-play-state: paused; }
+
+.duck {
+  position: absolute;
+  left: 69%;
+  bottom: 23%;
+  width: 22%;
+  height: 13%;
+  color: #fff6d6;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="light"] .duck { height: 20%; }
+.sleep, .heart { position: absolute; pointer-events: none; bottom: 100%; }
+.sleep {
+  left: 39%;
+  width: 42%;
+  filter: drop-shadow(1px 2px #251632) drop-shadow(-1px -1px #251632);
+}
+.heart {
+  left: 42%;
+  width: calc(clamp(20px, 5cqw, 40px) / var(--scene-scale));
+  aspect-ratio: 1;
+  opacity: var(--show-heart, 0);
+  background: #ff719d;
+  clip-path: polygon(0 20%,10% 20%,10% 10%,40% 10%,40% 20%,60% 20%,60% 10%,90% 10%,90% 20%,100% 20%,100% 50%,90% 50%,90% 60%,80% 60%,80% 70%,70% 70%,70% 80%,60% 80%,60% 90%,40% 90%,40% 80%,30% 80%,30% 70%,20% 70%,20% 60%,10% 60%,10% 50%,0 50%);
+}
+.heart::before { content: ""; position: absolute; inset: 20% 70% 65% 15%; background: #fff4e7; }
+[data-theme="light"] .sleep, [data-theme="dark"] .heart { display: none; }
+.duck:is(:focus-visible, .greeting) { --show-heart: 1; --greet: greet 1s steps(8) infinite; color: #ffce94; }
+@media (hover: hover) {
+  .duck:hover { --show-heart: 1; --greet: greet 1s steps(8) infinite; color: #ffce94; }
+}
+.steam {
+  position: absolute;
+  pointer-events: none;
+  left: 20%;
+  bottom: 31.5%;
+  scale: calc(1 / var(--scene-scale));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Capture the illustration as one layer. The header and journal stay live. */
+  :root { view-transition-name: none; }
+  .lab { view-transition-name: lab; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(lab), ::view-transition-new(lab) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  [data-theme="light"]::view-transition-new(lab),
+  [data-theme="dark"]::view-transition-old(lab) {
+    z-index: 1;
+    /* 60 visible columns. Move four pixels per step to keep the dither aligned. */
+    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 4' preserveAspectRatio='none' shape-rendering='crispEdges'>\
+      <path stroke='white' stroke-dasharray='1 3' d='M60 .5H74M67 1.5H79M62 2.5H72M65 3.5H81'/>\
+      <path d='M72 0H144V4H79V3H72V2H77V1H72Z'/></svg>");
+    mask-size: 240% 4.5%;
+    mask-repeat: repeat-y;
+    animation: daylight-wipe .78s steps(21) both;
+  }
+  [data-theme="dark"]::view-transition-old(lab) { animation-direction: reverse; }
+  @supports not (view-transition-name: lab) {
+    .sunny, .day-detail { transition: opacity .5s ease; }
+  }
+  .wrist { transform-origin: 265px 433px; animation: adjust 8s ease-in-out infinite; }
+  .jaw-left { transform-origin: 275px 445px; animation: grip 8s ease-in-out infinite; }
+  .jaw-right { transform-origin: 289px 441px; animation: grip 8s ease-in-out infinite; --angle: -2deg; }
+  .vine { transform-origin: 179px 151px; animation: rustle 6s ease-in-out infinite; }
+  .trailing { transform-origin: 188px 57px; animation: rustle 7s -2s ease-in-out infinite; }
+  .potted { transform-origin: 65px 665px; animation: rustle 8s -3s ease-in-out infinite; }
+  .pot-crown { transform-origin: 37px 638px; animation: rustle 7s -1s ease-in-out infinite reverse; }
+  .pot-left { transform-origin: 23px 686px; animation: rustle 6s -3s ease-in-out infinite; }
+  .pot-front { transform-origin: 29px 687px; animation: rustle 5s -2s ease-in-out infinite reverse; }
+  .pot-right { transform-origin: 56px 708px; animation: rustle 6s -1s ease-in-out infinite; }
+  .lamp { animation: flicker 10s linear infinite; }
+  .clouds { animation: drift 86s steps(242) infinite; }
+  .sunbeams { animation: rays 12s ease-in-out infinite; }
+  .window-shadow { animation: shade 15s ease-in-out infinite; }
+  .canopy { animation: sway 9s ease-in-out infinite; }
+  .dapple { animation: sway 11s -4s ease-in-out infinite reverse; }
+  .sleep { animation: var(--greet, snooze 4.8s steps(16) infinite); }
+  .heart { animation: var(--greet, none); }
+  .cursor { animation: pulse 1.6s step-end infinite; }
+  .steam::before, .steam::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 3px;
+    height: 6px;
+    background: #fff4dc;
+    box-shadow: 3px -6px #fff4dc, 3px -12px #fff4dc, 0 -18px #fff4dc;
+    animation: steam 3.6s steps(14) infinite;
+  }
+  .steam::after { left: 12px; animation-delay: -1.8s; }
+
+  .cv .fold { transform-box: fill-box; transform-origin: center; }
+  #language-toggle:is(:hover, :focus-visible, :active)::before { animation: orbit 1.2s steps(8) infinite; }
+  [data-theme="dark"] #dark-mode-toggle:is(:hover, :focus-visible, :active)::before {
+    animation: sunshine 2.4s steps(24) infinite;
+  }
+  #dark-mode-toggle, #open-search { position: relative; }
+  #dark-mode-toggle::after, #open-search::after {
+    content: "";
+    position: absolute;
+    opacity: 0;
+    width: 3px;
+    height: 3px;
+    background: #ffd475;
+    box-shadow: 3px 0 #ffd475, -3px 0 #ffd475, 0 3px #ffd475, 0 -3px #ffd475;
+    top: 30%;
+    right: 19%;
+    pointer-events: none;
+  }
+  [data-theme="light"] #dark-mode-toggle:is(:hover, :focus-visible, :active)::after { animation: twinkle 1.5s steps(6) infinite; }
+  #open-search:is(:hover, :focus-visible, :active) img { animation: zoom 1.5s steps(4) infinite; }
+  #open-search:is(:hover, :focus-visible, :active)::after { top: 45%; left: 20%; animation: glint 1.5s steps(7) infinite; }
+  dialog[open] { animation: reveal .2s ease-out; }
+
+  .cv:is(:hover, :focus-visible, :active) .fold { transform-origin: bottom left; animation: fold 1.8s steps(6) infinite; }
+  .email:is(:hover, :focus-visible, :active) img { animation: inventory-lift 1.4s steps(3) infinite; }
+  .github:is(:hover, :focus-visible, :active) img { animation: tilt 1.8s steps(6) infinite; }
+  .linkedin:is(:hover, :focus-visible, :active) img { animation: network 1.5s ease-out infinite; }
+  .kaggle:is(:hover, :focus-visible, :active) img { animation: build 1.8s steps(7) infinite; }
+  nav a:is(:hover, :focus-visible, :active)::before { animation: point 1s steps(3) infinite; }
+  .more-toggle:is(:hover, :focus-visible, :active)::before { animation: nudge 1s steps(4) infinite; }
+
+  #life-title:hover img, #research-title:hover img, #stack-title:hover img { transform-origin: 50% 90%; animation: tilt 1.5s steps(8) infinite; }
+  .tech-stack li:hover img { animation: inventory-lift 1.4s steps(3) infinite; }
+  .head::before { animation: pulse 3s steps(8) infinite; }
+  .life li:hover .signal { animation: flow 1.1s steps(26) infinite; }
+  .commit .charge { stroke-dasharray: 10 100; }
+  .commit .star, .commit .spark, .commit .pinky-eyes { transform-box: fill-box; transform-origin: center; }
+  .life li:hover .charge { animation: flow 1.6s steps(36) infinite; }
+  .life li:hover .truck-body { animation: suspension .8s steps(2) infinite; }
+  .life li:hover .structure { animation: shake 1.2s steps(2) infinite; }
+  .life li:hover .gloss { animation: polish 2s steps(16) infinite; }
+  .life li:hover .medal { animation: shine 1.6s steps(6) infinite; }
+  .life li:hover :is(.star, .spark) { animation: sparkle 1.6s steps(5) infinite; }
+  .life li:hover .spark.second { animation-delay: -.8s; }
+  .life li:hover .pinky-eyes { animation: blink 2.2s steps(2) infinite; }
+  .life li:hover .wave { animation: broadcast 1.5s steps(4) infinite; }
+  .life li:hover .wave.middle { animation-delay: .2s; }
+  .life li:hover .wave.far { animation-delay: .4s; }
+}
+
+@keyframes daylight-wipe { to { mask-position: 100% 0; } }
+@keyframes adjust {
+  0%, 12%, 100% { transform: rotate(0deg); }
+  28%, 43% { transform: rotate(2.2deg); }
+  67%, 81% { transform: rotate(-1.8deg); }
+}
+@keyframes grip { 0%, 30%, 72%, 100% { transform: none; } 47%, 58% { transform: rotate(var(--angle, 2deg)); } }
+@keyframes rustle {
+  0%, 100% { transform: rotate(-1deg); }
+  30% { transform: rotate(2.1deg); }
+  53% { transform: rotate(-1.7deg); }
+  74% { transform: rotate(.8deg); }
+}
+@keyframes flicker {
+  0%, 19%, 22%, 24%, 61%, 64%, 100% { opacity: .28; }
+  20%, 23%, 62% { opacity: 0; }
+  21%, 63% { opacity: .53; }
+  44%, 84% { opacity: .16; }
+}
+@keyframes drift { to { transform: translateX(242px); } }
+@keyframes rays {
+  0%, 100% { opacity: .22; }
+  50% { opacity: .68; transform: translate(-4px, 5px); }
+}
+@keyframes shade {
+  0%, 100% { opacity: .16; transform: translateX(-5px); }
+  50% { opacity: .33; transform: translateX(6px); }
+}
+@keyframes sway {
+  0%, 100% { opacity: .26; transform: translate(-5px, 1px); }
+  26% { opacity: .44; transform: translate(5px, -3px); }
+  44% { opacity: .31; transform: translate(1px, 0); }
+  72% { opacity: .4; transform: translate(9px, 2px); }
+}
+@keyframes blink { 6%, 20% { transform: scaleY(.2); } 12%, 27%, 100% { transform: scaleY(1); } }
+@keyframes orbit { to { background-position-x: -192px; } }
+@keyframes sunshine { 50% { filter: brightness(1.25); } to { transform: rotate(360deg); } }
+@keyframes twinkle { 50% { opacity: 1; transform: scale(1.35); } }
+@keyframes zoom { 26% { transform: scale(1.15); } 55%, 100% { transform: none; } }
+@keyframes glint { from { translate: -6px 4px; } 26% { opacity: 1; } 55%, 100% { translate: 7px -5px; opacity: 0; } }
+@keyframes tilt { 16% { transform: rotate(-13deg); } 37% { transform: rotate(10deg); } 57%, 100% { transform: none; } }
+@keyframes fold { 24% { transform: scale(1.75); fill: #eb935f; } 48%, 100% { transform: none; } }
+@keyframes network { 40% { box-shadow: 0 0 0 2px #0a66c2, 0 0 12px #429dff; } to { box-shadow: 0 0 0 6px transparent; } }
+@keyframes build { from { clip-path: inset(100% 0 0); translate: 0 4px; } 38%, 100% { clip-path: inset(0); translate: none; } }
+@keyframes point { 50% { translate: 3px 0; } }
+@keyframes nudge { 50% { translate: 0 3px; } }
+@keyframes inventory-lift { 50% { translate: 0 -3px; } }
+@keyframes reveal { from { opacity: 0; translate: 0 -5px; } }
+@keyframes pulse { 50% { opacity: .25; } }
+@keyframes suspension { 50% { transform: translateY(-1px); } }
+@keyframes shake {
+  25% { transform: translateX(-1px); }
+  50% { transform: translateX(0); }
+  75% { transform: translateX(1px); }
+}
+@keyframes flow { from { stroke-dashoffset: 10; } 10%, 90% { opacity: 1; } to { stroke-dashoffset: -100; } }
+@keyframes polish { from { transform: translateX(0); } 12%, 45% { opacity: .78; } 60%, 100% { transform: translateX(42px); opacity: 0; } }
+@keyframes shine { 28% { filter: brightness(1.55) drop-shadow(0 0 1px #ffcc57); } 60%, 100% { filter: none; } }
+@keyframes sparkle { 30% { transform: scale(1.4); filter: brightness(1.45); } 65% { transform: scale(.75); } }
+@keyframes broadcast { 0%, 80%, 100% { opacity: .18; } 16%, 54% { opacity: 1; } }
+@keyframes snooze {
+  0%, 75%, 100% { opacity: 0; }
+  15%, 55% { opacity: 1; }
+  0% { translate: 0 4px; }
+  75%, 100% { translate: 12px -20px; }
+}
+@keyframes greet { 50% { translate: 0 -7px; scale: 1.15; } }
+@keyframes steam {
+  from { opacity: 0; }
+  35% { opacity: .5; }
+  to { opacity: 0; translate: 5px -26px; }
+}
