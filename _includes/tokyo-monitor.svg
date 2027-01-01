@@ -2,9 +2,6 @@
   <clipPath id="monitor-display">
     <path d="M338 373L512 369V476L333 474Z"/>
   </clipPath>
-  <clipPath id="duck-in-front">
-    <path d="M369 477V466L370 461L372 457L376 453L381 451L397 445L406 443H420L425 444L430 446L434 450L437 456L438 462V469L430 477Z"/>
-  </clipPath>
   <linearGradient id="sim-sky" x2="0" y2="1">
     <stop stop-color="#29253e"/>
     <stop offset="1" stop-color="#585579"/>
@@ -74,5 +71,4 @@
     <path fill="#a1de5a" d="M21 90H26V93H24V99H23V93H21Z"/>
   </g>
 </g>
-<!-- In daylight the standing robot's head overlaps the bottom edge of the display. -->
-<use class="day-detail" href="#day-art" clip-path="url(#duck-in-front)"/>
+{% include tokyo-duck.svg %}

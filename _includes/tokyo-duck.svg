@@ -1,0 +1,77 @@
+<defs>
+  <clipPath id="duck-head">
+    <path d="M369 478V466L370 461L372 457L376 453L381 451L397 445L406 443H420L425 444L430 446L434 450L437 456L438 462V469L430 477L420 483L371 484L369 480Z"/>
+  </clipPath>
+  <clipPath id="duck-backdrop">
+    <path d="M355 476H453V496H355Z"/>
+  </clipPath>
+</defs>
+<!-- Restore the monitor stand and cutting mat behind the articulated robot. -->
+<use href="#night-art" clip-path="url(#duck-backdrop)"/>
+<path fill="#302039" d="M379 492H424V498H435V504H451V540H459V566H354V524H360V509H379Z"/>
+<path fill="#191329" d="M384 493H412V500H426V554H451V564H356V554H388V521H384Z"/>
+<path fill="#47314a" d="M365 527H383V533H365ZM430 515H451V540H430Z"/>
+<path fill="#120e21" d="M354 559H459V566H354Z"/>
+<path fill="var(--mat)" d="M363 566H459L449 588L363 588Z"/>
+<path stroke="#cca07e" opacity=".7" d="M361 569L460 570M357 579L456 580M375 566L353 587M410 566L388 587M445 566L423 587"/>
+<ellipse cx="412" cy="581" rx="55" ry="6" fill="#15122c" opacity=".82"/>
+
+<g class="duck-rig" shape-rendering="geometricPrecision" stroke="#1c1327" stroke-width="1.5" stroke-linejoin="round">
+  {% for foot in (1..2) %}
+  <g transform="translate({% if foot == 1 %}391 568{% else %}432 572{% endif %})">
+    <path fill="#ff981b" d="M-15 6L9 2L15 5V10L5 13H-14Z"/>
+    <path fill="#ed531a" d="M-15 6L-9 -5L6 -6L12 -3L15 6L5 9H-15Z"/>
+    <g class="duck-shin">
+      <path fill="#252238" d="M-7 3V-18L-4 -23H5L8 -18V3Z"/>
+      <path fill="#c5a898" stroke="none" d="M-5 -13H-2V-9H-5ZM4 -15H6V-2H4Z"/>
+      <g transform="translate(0 -19)">
+        <g class="duck-thigh">
+          <rect x="-6" y="-24" width="13" height="28" rx="4" fill="#40384a"/>
+          <path fill="#ceaf98" d="M1 -20H6V-4H1Z"/>
+          <circle r="5" fill="#292438"/>
+          <circle r="2" fill="#c7a090"/>
+        </g>
+      </g>
+    </g>
+    <path stroke="#ffaf36" d="M-12 8L3 9"/>
+    <circle cx="6" r="3.5" fill="#863824"/>
+    <circle cx="6" r="1.4" fill="#342332"/>
+  </g>
+  {% endfor %}
+  <g class="duck-torso">
+    <path fill="#252032" d="M389 523H434V544H390Z"/>
+    <path fill="#b79b88" d="M386 528H402V539H386ZM411 529H431V540H411Z"/>
+    <path stroke="#765848" d="M390 532H399M415 535H426"/>
+    <path fill="#272033" d="M392 532H394V535H392ZM416 533H418V536H416Z"/>
+    <g class="duck-cover">
+      <path fill="var(--shell)" d="M434 528L448 534L445 552L439 554L430 535Z"/>
+      <path fill="var(--rim)" stroke="none" d="M435 529L447 534L445 536L435 532Z"/>
+      <circle cx="436" cy="534" r="1.6" fill="#876259"/>
+      <circle cx="442" cy="548" r="1.2" fill="#876259"/>
+    </g>
+    <path fill="var(--shell)" d="M392 510L421 503L436 505V520L424 526H393Z"/>
+    <path fill="var(--rim)" stroke="none" d="M394 510L421 504H431L421 510V524H394Z"/>
+    <path stroke="#ac7970" stroke-width=".8" d="M405 511V524M425 511L434 508"/>
+    <path fill="#292337" d="M399 514V505H418V514Z"/>
+    <g transform="translate(408 514)">
+      <g class="duck-neck">
+        <rect x="-6" y="-19" width="12" height="22" rx="3" fill="#383043"/>
+        <g transform="translate(0 -17)">
+          <g class="duck-hinge">
+            <rect x="-6" y="-20" width="12" height="23" rx="3" fill="#242036"/>
+            <circle r="4" fill="#9b8178"/>
+            <circle r="1.5" fill="#322739"/>
+            <g transform="translate(0 -17)">
+              <g class="duck-camera" stroke="none">
+                <g transform="translate(-408 -480)" clip-path="url(#duck-head)">
+                  <use href="#day-art"/>
+                  <rect class="duck-shade" x="368" y="442" width="71" height="43" fill="#701939"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</g>

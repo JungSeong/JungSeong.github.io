@@ -15,20 +15,19 @@
   }
 
   function toggle() {
-    function switchTheme() {
-      var current = document.documentElement.getAttribute('data-theme');
-      applyTheme(current === DARK ? LIGHT : DARK);
+    var root = document.documentElement;
+    var next = root.dataset.theme === DARK ? LIGHT : DARK;
+    if (document.querySelector('.lab') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.dataset.twilight = next === DARK ? 'dusk' : 'dawn';
     }
-
-    if (document.startViewTransition && document.querySelector('.lab') &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.startViewTransition(switchTheme);
-    } else {
-      switchTheme();
-    }
+    applyTheme(next);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    document.body.addEventListener('animationend', function (event) {
+      var root = document.documentElement;
+      if (event.animationName === root.dataset.twilight) delete root.dataset.twilight;
+    });
     var stored = localStorage.getItem(STORAGE_KEY);
     var preferred = stored || document.documentElement.dataset.defaultTheme ||
       (window.matchMedia('(prefers-color-scheme: dark)').matches ? DARK : LIGHT);
