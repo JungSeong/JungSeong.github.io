@@ -61,21 +61,31 @@
       write.hidden = !active && !localDraft;
       write.href = (active ? admin : '') + '/admin/editor/' + write.hash;
     }
-    document.querySelectorAll('.post-delete').forEach(button => button.remove());
+    document.querySelectorAll('.post-actions').forEach(actions => actions.remove());
     if (!active) return;
     for (const item of document.querySelectorAll('[data-post-file]')) {
       const post = item.dataset.postFile;
       if (!post.endsWith('.md')) continue;
+      const actions = document.createElement('div');
+      actions.className = 'post-actions';
+      const edit = document.createElement('a');
+      edit.className = 'post-edit';
+      edit.href = admin + '/admin/editor/?edit=' + encodeURIComponent(post);
+      edit.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M11 1h2v1h1v1h1v2h-2V4h-1V3h-1zM9 3l4 4-7 7H2v-4zm-5 8v1h1l1-1-1-1z" fill-rule="evenodd"/></svg>';
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'post-delete';
       button.textContent = '×';
       const title = item.querySelector('.retro-item-title, h1');
+      edit.dataset.ariaLabelEn = 'Edit post · ' + title.dataset.en;
+      edit.dataset.ariaLabelKo = '글 수정 · ' + title.dataset.ko;
+      edit.setAttribute('aria-label', ko() ? edit.dataset.ariaLabelKo : edit.dataset.ariaLabelEn);
       button.dataset.ariaLabelEn = 'Delete post · ' + title.dataset.en;
       button.dataset.ariaLabelKo = '글 삭제 · ' + title.dataset.ko;
       button.setAttribute('aria-label', ko() ? button.dataset.ariaLabelKo : button.dataset.ariaLabelEn);
       button.onclick = () => confirmAction({ post, section: item.dataset.section || '' });
-      item.append(button);
+      actions.append(edit, button);
+      item.append(actions);
     }
   }
 

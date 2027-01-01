@@ -1,6 +1,7 @@
 {
   "name": "tokyo-local-editor",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "admin:build": "npm run build && cd .. && bundle exec ruby _editor/build-admin.rb",

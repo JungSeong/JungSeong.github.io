@@ -27,6 +27,11 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
     return value;
   }
 
+  function selectRemote(remote) {
+    select.value = remote?.name || remote?.id || '';
+    edit.disabled = !select.value;
+  }
+
   function show(remote, isPrivate) {
     field('publisher-target').textContent = isPrivate ? 'JungSeong · Cloudflare' : 'JungSeong · master';
     field('private-post').checked = isPrivate;
@@ -34,6 +39,7 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
     field('private-hint').hidden = !isPrivate;
     for (const id of ['save', 'download', 'draft-hint']) field(id).hidden = isPrivate;
     field('remote-name').textContent = remote?.name ? '_posts/' + remote.name : '';
+    selectRemote(remote);
     publish.dataset.en = isPrivate ? 'Save privately' : remote ? 'Update' : 'Publish';
     publish.dataset.ko = isPrivate ? '비밀글 저장' : remote ? '수정 발행' : '발행';
     publish.textContent = localize(publish.dataset.en, publish.dataset.ko);
@@ -50,7 +56,7 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
     select.length = 1;
     for (const post of privatePosts.value || []) select.add(new Option('🔒 ' + post.title, post.id));
     for (const post of posts.value || []) select.add(new Option(post.name, post.name));
-    edit.disabled = true;
+    selectRemote(snapshot().remote);
     if (privatePosts.reason || posts.reason) throw privatePosts.reason || posts.reason;
   }
 
@@ -96,6 +102,11 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
       remote: { name: post.name, sha: post.sha } });
   }
 
+  async function editPublic(name) {
+    open(await api(postUrl(name)));
+    status.textContent = localize('Loaded from GitHub.', 'GitHub에서 불러왔습니다.');
+  }
+
   select.onchange = () => { edit.disabled = !select.value; };
   edit.onclick = () => run(async () => {
     if (!select.value.endsWith('.md')) {
@@ -104,8 +115,7 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
       status.textContent = localize('Private post loaded.', '비밀글을 불러왔습니다.');
       return;
     }
-    open(await api(postUrl(select.value)));
-    status.textContent = localize('Loaded from GitHub.', 'GitHub에서 불러왔습니다.');
+    await editPublic(select.value);
   });
 
   function submit(deleting) {
@@ -166,5 +176,5 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
     }
   };
   list().catch(error => { status.textContent = error.message; });
-  return { show };
+  return { show, editPublic: name => run(() => editPublic(name)) };
 }

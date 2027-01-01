@@ -20,6 +20,26 @@ const md = new MarkdownIt({
   }
 }).use(texmath, { engine: katex, delimiters: 'dollars', katexOptions: { trust: false } });
 
+// Only convert markers at the start of a Markdown list item, never in code.
+md.core.ruler.after('inline', 'checklist', state => {
+  state.tokens.forEach((item, i) => {
+    if (item.type !== 'list_item_open' || state.tokens[i + 1]?.type !== 'paragraph_open') return;
+    const inline = state.tokens[i + 2];
+    const marker = /^\[([ xX])\](?:[ \t]+|$)/.exec(inline.content);
+    const first = inline.children?.[0];
+    if (!marker || first?.type !== 'text' || !first.content.startsWith(marker[0])) return;
+    item.attrJoin('class', 'task-list-item');
+    const box = new state.Token('task_checkbox', 'input', 0);
+    box.attrSet('type', 'checkbox');
+    box.attrSet('class', 'task-list-item-checkbox');
+    box.attrSet('data-task-line', String(item.map[0] + 1));
+    box.attrSet('aria-label', inline.content.slice(marker[0].length) || 'Task');
+    if (marker[1] !== ' ') box.attrSet('checked', 'checked');
+    first.content = first.content.slice(marker[0].length);
+    inline.children.unshift(box);
+  });
+});
+
 // Keep image data out of the editable text, but include it in the portable file.
 function embedImages(draft) {
   return draft.source.replace(/(!\[[^\]\n]*\]\()(image-[\da-f]{8})\)/g,

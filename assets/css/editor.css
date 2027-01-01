@@ -47,6 +47,8 @@
 #draft-tags:not(:empty) { margin-bottom: 1rem; }
 .format-bar { border: 1px solid var(--line); border-bottom: 0; background: var(--panel); padding: .3rem .6rem; gap: .25rem; }
 .format-bar button { background: transparent; border-color: transparent; }
+#checklist { display: inline-flex; align-items: center; gap: .4rem; }
+#rendered .task-list-item-checkbox { min-height: 0; padding: 0; cursor: pointer; }
 #template { margin-left: auto; color: var(--accent); }
 .writing-desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); }
 .writing-desk > section + section { border-left: 1px solid var(--line); }

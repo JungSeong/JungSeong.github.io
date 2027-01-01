@@ -68,6 +68,10 @@ async function save() {
     if (draft.id === note.id && revision === current) {
       addOption(note);
       drafts.value = note.id;
+      // Reload the saved draft instead of fetching the original post again.
+      if (publisher && location.search && new URLSearchParams(location.search).has('edit')) {
+        window.history.replaceState(null, '', location.pathname);
+      }
       status.textContent = localize('Saved locally', '이 기기에 저장됨');
     }
     return true;
@@ -167,6 +171,31 @@ const formats = {
 for (const button of document.querySelectorAll('[data-format]')) {
   button.onclick = () => insert(...formats[button.dataset.format]);
 }
+byId('checklist').onclick = () => {
+  const { doc, selection } = editor.state;
+  const { from, to } = selection.main;
+  const start = doc.lineAt(from).from;
+  const end = doc.lineAt(to > from ? to - 1 : to).to;
+  const lines = doc.sliceString(start, end).split('\n');
+  const text = lines.map(line => {
+    if (lines.length > 1 && !line.trim()) return line;
+    if (/^\s*(?:[-*+]|\d+[.)])\s+\[[ xX]\](?:\s|$)/.test(line)) return line;
+    return line.replace(/^(\s*)(?:(?:[-*+]|\d+[.)])\s+)?/, '$1- [ ] ');
+  }).join('\n');
+  editor.dispatch({ changes: { from: start, to: end, insert: text },
+    selection: { anchor: start + text.length }, scrollIntoView: true });
+  editor.focus();
+};
+byId('rendered').addEventListener('change', event => {
+  const box = event.target.closest('input[data-task-line]');
+  if (!box) return;
+  const line = editor.state.doc.line(Number(box.dataset.taskLine));
+  const marker = line.text.match(/^[\s>]*(?:[-*+]|\d+[.)])\s+\[[ xX]\]/);
+  if (!marker) return;
+  const from = line.from + marker[0].length - 2;
+  editor.dispatch({ changes: { from, to: from + 1, insert: box.checked ? 'x' : ' ' } });
+  byId('rendered').querySelector('[data-task-line="' + box.dataset.taskLine + '"]')?.focus({ preventScroll: true });
+});
 byId('template').onclick = () => {
   const headings = localize(['Overview', 'Problem', 'Method', 'Limitations', 'Case study', 'References'],
     ['개요', '문제', '방법', '한계', '적용 사례', '참고문헌']);
@@ -250,8 +279,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && tim
 
 async function start() {
   const requested = location.hash.slice(1);
+  const post = publisher && new URLSearchParams(location.search).get('edit');
   if (['posts', 'tech', 'hobby'].includes(requested)) section.value = requested;
   load();
+  if (post) publisher.editPublic(post);
   try {
     const notes = (await values(store)).sort((a, b) => a.updated - b.updated);
     for (const note of notes) {
@@ -259,7 +290,7 @@ async function start() {
       note.tags.forEach(rememberTag);
     }
     const latest = notes.filter(note => !requested || note.section === requested).pop();
-    if (latest && !revision) load(latest);
+    if (!post && latest && !revision) load(latest);
   } catch {
     status.textContent = localize('Local storage unavailable. Download a copy.', '저장소를 사용할 수 없습니다. 파일로 내려받으세요.');
   }
