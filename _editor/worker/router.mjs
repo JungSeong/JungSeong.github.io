@@ -1,5 +1,6 @@
 import { check, github, posts, validate } from './github.mjs';
-import { currentSession, login, logout, redirect } from './auth.mjs';
+import { currentSession, login, logout, redirect, status, blogUrl } from './auth.mjs';
+import { confirmation } from './confirmation.mjs';
 
 async function route(request, env, send) {
   const url = new URL(request.url);
@@ -8,22 +9,25 @@ async function route(request, env, send) {
   const cookies = Object.fromEntries((request.headers.get('Cookie') || '').split(/;\s*/).map(pair => pair.split('=')));
   if (path.startsWith('/assets/') && !path.startsWith('/assets/posts/')) return env.ASSETS.fetch(request);
   if (path === '/admin/' || path === '/admin') return env.ASSETS.fetch(request);
+  if (path === '/auth/status' && method === 'GET') return status(request, env);
   if (path === '/auth/login' || path === '/auth/callback') {
     check(method === 'GET', 405);
-    if (path === '/auth/login') {
-      const session = currentSession(env, cookies);
-      if (session && await session.read()) return redirect('/admin/editor/');
-    }
     return login(url, cookies, env, send);
   }
 
   const editor = path === '/admin/editor/' || path === '/admin/editor';
-  if (!editor && !path.startsWith('/api/')) {
+  if (!editor && path !== '/admin/confirm/' && !path.startsWith('/api/')) {
     return redirect('https://jungseong.github.io' + path + url.search);
   }
   const session = currentSession(env, cookies);
   const token = session && await session.read();
   if (editor) return token ? env.ASSETS.fetch(request) : redirect('/admin/');
+  if (path === '/admin/confirm/') {
+    check(method === 'GET', 405);
+    const back = blogUrl(url.searchParams.get('return_to'));
+    if (!token) return redirect('/auth/login?return_to=' + encodeURIComponent(back.href));
+    return confirmation(url, back, github(token, send));
+  }
   check(token, 401, 'Sign in again at /admin/');
   if (method !== 'GET') {
     check(request.headers.get('Origin') === url.origin &&

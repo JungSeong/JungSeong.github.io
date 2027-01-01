@@ -16,9 +16,11 @@ function fixture(files = [post]) {
   const sessions = new Map(), calls = [];
   const env = {
     GITHUB_CLIENT_ID: 'test', GITHUB_CLIENT_SECRET: 'fixture',
-    SESSIONS: { idFromName: id => id, get: id => ({
-      async store(token) { sessions.set(id, token); },
-      async read() { return sessions.get(id); },
+    SESSIONS: { idFromName: id => [...id].reverse().join(''), idFromString: id => id, get: id => ({
+      id,
+      async store(token, expires) { sessions.set(id, { token, expires }); },
+      async read() { return sessions.get(id)?.token; },
+      async expiresAt() { return sessions.get(id)?.expires || 0; },
       async clear() { sessions.delete(id); }
     }) },
     ASSETS: { fetch: () => new Response('editor') }
@@ -59,8 +61,8 @@ function fixture(files = [post]) {
     if (body) headers['Content-Length'] = String(Buffer.byteLength(body));
     return handle(new Request(origin + route, { method, body, headers }), env, send);
   };
-  async function login(forge = false) {
-    const start = await request('/auth/login');
+  async function login(forge = false, search = '') {
+    const start = await request('/auth/login' + search);
     const query = new URL(start.headers.get('location')).searchParams;
     config.challenge = query.get('code_challenge');
     assert.equal(query.get('code_challenge_method'), 'S256');
@@ -77,6 +79,47 @@ function fixture(files = [post]) {
   }
   return { calls, request, login, config, sessions, env };
 }
+
+test('blog sign-in returns to the same page with a read-only status reference', async () => {
+  const f = fixture();
+  const blog = 'https://jungseong.github.io';
+  const back = '?return_to=' + encodeURIComponent(blog + '/posts/?q=a.b#part-2');
+  const response = await f.login(false, back);
+  const location = response.headers.get('location');
+  const url = new URL(location);
+  const marker = new URLSearchParams(url.hash.slice(1));
+  const ref = marker.get('blog-login');
+  assert.equal(url.origin + url.pathname + url.search, blog + '/posts/?q=a.b');
+  assert.equal(marker.get('anchor'), 'part-2');
+  assert.equal((await f.request('/auth/login' + back)).headers.get('location'), location);
+  const probe = '/auth/status?ref=' + ref;
+  const status = await f.request(probe, 'GET', undefined, blog);
+  assert.equal(status.headers.get('access-control-allow-origin'), blog);
+  const info = await status.json();
+  assert.deepEqual(Object.keys(info), ['expires']);
+  assert(info.expires > Date.now());
+  assert.equal((await f.request(probe, 'GET', undefined, 'https://other.example')).status, 403);
+  const forged = new Request(origin + path, { headers: { Cookie: '__Host-blog-session=' + ref } });
+  assert.equal((await handle(forged, f.env)).status, 401);
+  await f.request('/api/logout', 'POST', {});
+  assert.equal((await (await f.request(probe, 'GET', undefined, blog)).json()).expires, 0);
+});
+
+test('rejects external returns and only previews a deletion on GET', async () => {
+  const f = fixture();
+  for (const url of ['https://jungseong.github.io.example/', 'javascript:alert(1)', '//example.org/', 'https://test@jungseong.github.io/']) {
+    assert.equal((await f.request('/auth/login?return_to=' + encodeURIComponent(url))).status, 400);
+  }
+  const confirm = '/admin/confirm/?return_to=http://localhost:4000/tech/&post=' + encodeURIComponent(filename);
+  assert.equal((await f.request(confirm)).status, 303);
+  await f.login();
+  const page = await f.request(confirm);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert(html.includes('data-sha="old"') && html.includes(filename));
+  assert(f.calls.every(call => call.method === 'GET'));
+  assert.equal((await f.request(confirm, 'POST', {})).status, 405);
+});
 
 test('private posts require an owner session, survive logout and never reach GitHub', async t => {
   const f = fixture();

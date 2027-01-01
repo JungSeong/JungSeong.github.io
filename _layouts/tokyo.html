@@ -36,7 +36,9 @@
         {% if jekyll.environment == 'admin' %}
           {% assign login_url = '/auth/login' %}
         {% elsif site.admin_url and site.admin_url != '' %}
-          {% assign login_url = site.admin_url | append: '/auth/login' %}
+          {% assign blog_url = site.url | default: 'https://jungseong.github.io' %}
+          {% assign back_url = page.url | relative_url | prepend: blog_url | url_encode %}
+          {% assign login_url = site.admin_url | append: '/auth/login?return_to=' | append: back_url %}
         {% endif %}
         <a class="account-action" href="{{ login_url | escape }}" data-i18n data-en="Sign In" data-ko="로그인">Sign In</a>
       {% endif %}
@@ -96,6 +98,9 @@
   {% for script in site.site-js %}
     <script src="{{ script | relative_url }}"></script>
   {% endfor %}
+  {% if jekyll.environment != 'admin' and site.admin_url and site.admin_url != '' %}
+    <script src="{{ '/assets/js/blog-account.js' | relative_url }}" data-admin="{{ site.admin_url | escape }}"></script>
+  {% endif %}
   {% unless page.editor %}<script src="{{ '/assets/js/tokyo-weather.js' | relative_url }}"></script>{% endunless %}
   <script>
     const bio = document.querySelector('#bio-extra');

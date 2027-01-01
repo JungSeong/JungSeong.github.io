@@ -3,9 +3,38 @@ import { check, github } from './github.mjs';
 const owner = 59960293;
 const loginCookie = '__Host-blog-login';
 const sessionCookie = '__Host-blog-session';
+const blogs = new Set(['https://jungseong.github.io', 'http://localhost:4000', 'http://127.0.0.1:4000']);
 const random = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
 const cookie = (name, value, seconds) => name + '=' + value + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + seconds;
 export const redirect = location => new Response(null, { status: 303, headers: { Location: location } });
+
+export function blogUrl(value) {
+  check(URL.canParse(value), 400, 'Invalid return address');
+  const url = new URL(value);
+  check(blogs.has(url.origin) && !url.username && !url.password && url.href.length <= 2048, 400, 'Invalid return address');
+  return url;
+}
+
+// The object ID can only be used to check expiry. It is not the session cookie.
+function destination(back, session) {
+  if (!back) return '/admin/editor/';
+  const url = blogUrl(back);
+  url.hash = new URLSearchParams({ 'blog-login': session.id.toString(), anchor: url.hash.slice(1) });
+  return url.href;
+}
+
+export async function status(request, env) {
+  const origin = request.headers.get('Origin');
+  check(blogs.has(origin), 403);
+  const ref = new URL(request.url).searchParams.get('ref');
+  let expires = 0;
+  try {
+    if (/^[a-f0-9]{64}$/.test(ref)) expires = await env.SESSIONS.get(env.SESSIONS.idFromString(ref)).expiresAt();
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+  }
+  return Response.json({ expires }, { headers: { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } });
+}
 
 export function currentSession(env, cookies) {
   const sid = cookies[sessionCookie];
@@ -21,16 +50,21 @@ export async function login(url, cookies, env, send) {
   const callback = url.origin + '/auth/callback';
   check(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET, 503, 'GitHub App is not configured');
   if (url.pathname === '/auth/login') {
+    const back = url.searchParams.get('return_to');
+    if (back) blogUrl(back);
+    const session = currentSession(env, cookies);
+    if (session && await session.read()) return redirect(destination(back, session));
     const state = random(), verifier = random();
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
     const params = new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID, redirect_uri: callback,
       state, code_challenge: challenge, code_challenge_method: 'S256', allow_signup: 'false' });
     const response = redirect('https://github.com/login/oauth/authorize?' + params);
-    response.headers.append('Set-Cookie', cookie(loginCookie, state + '.' + verifier, 600));
+    response.headers.append('Set-Cookie', cookie(loginCookie, state + '.' + verifier + '|' + encodeURIComponent(back || ''), 600));
     return response;
   }
-  const [state, verifier] = (cookies[loginCookie] || '').split('.');
+  const [challenge, back = ''] = (cookies[loginCookie] || '').split('|');
+  const [state, verifier] = challenge.split('.');
   const code = url.searchParams.get('code');
   check(code && state && verifier && state === url.searchParams.get('state'), 403, 'Login expired. Start again at /admin/');
   const exchange = await send('https://github.com/login/oauth/access_token', {
@@ -44,8 +78,9 @@ export async function login(url, cookies, env, send) {
   check(user.id === owner, 403, 'Only the blog owner can sign in');
   const sid = random();
   const seconds = Math.min(token.expires_in || 3600, 3600);
-  await env.SESSIONS.get(env.SESSIONS.idFromName(sid)).store(token.access_token, Date.now() + seconds * 1000);
-  const response = redirect('/admin/editor/');
+  const session = env.SESSIONS.get(env.SESSIONS.idFromName(sid));
+  await session.store(token.access_token, Date.now() + seconds * 1000);
+  const response = redirect(destination(decodeURIComponent(back), session));
   response.headers.append('Set-Cookie', cookie(loginCookie, '', 0));
   response.headers.append('Set-Cookie', cookie(sessionCookie, sid, seconds));
   return response;

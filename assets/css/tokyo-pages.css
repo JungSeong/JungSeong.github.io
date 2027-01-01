@@ -98,7 +98,18 @@
 .modal-links { gap: 1.5rem; }
 
 /* Posts and Tech */
-.page-heading:has(.write-note) { display: flex; align-items: center; justify-content: space-between; }
+.page-heading:has(.write-note:not([hidden])) { display: flex; align-items: center; justify-content: space-between; }
+.write-note[hidden] { display: none; }
+[data-post-file]:has(.post-delete) { position: relative; padding-right: 3.2rem; }
+.post-delete {
+  position: absolute;
+  top: .35rem;
+  right: .35rem;
+  color: var(--accent);
+  font: 1.6rem/1 var(--pixel);
+  border: 1px solid transparent;
+}
+.post-delete:is(:hover, :focus-visible) { background: var(--paper); border-color: currentColor; }
 .write-note, .archive-search, .archive-meta { display: flex; align-items: center; gap: .65rem; }
 .write-note { order: 1; border: 1px solid; padding: .35rem .8rem; box-shadow: 3px 3px var(--line); }
 .archive-search { padding: 0 .9rem; border: 1px solid var(--line); background: var(--panel); }

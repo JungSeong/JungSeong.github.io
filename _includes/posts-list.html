@@ -20,7 +20,7 @@
       {% capture section %}{% include post-section.html post=post %}{% endcapture %}
       {% assign section = section | strip %}
       {% unless section == page.stream %}{% continue %}{% endunless %}
-      <li class="retro-item">
+      <li class="retro-item" data-post-file="{{ post.path | split: '/' | last | escape }}">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
         <a class="retro-item-title" href="{{ post.url | relative_url }}" data-i18n
           data-en="{{ post.title | escape }}" data-ko="{{ post.title_ko | default: post.title | escape }}">{{ post.title | escape }}</a>
@@ -52,4 +52,4 @@
     <button type="button" data-i18n data-en="Clear filters" data-ko="검색 조건 초기화">Clear filters</button>
   </div>
 </section>
-<script src="{{ '/assets/js/archive.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/archive.js' | relative_url }}"></script>

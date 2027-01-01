@@ -47,7 +47,7 @@
 
   archive.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button || button.matches('.post-delete')) return;
     const tag = button.dataset.tag;
     if (!tag) {
       selected.clear();

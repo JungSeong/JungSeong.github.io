@@ -14,6 +14,11 @@ export class Session extends DurableObject {
     return session?.expires > Date.now() ? session.token : null;
   }
 
+  async expiresAt() {
+    const session = await this.ctx.storage.get('session');
+    return session?.expires > Date.now() ? session.expires : 0;
+  }
+
   async clear() {
     await this.ctx.storage.deleteAll();
   }
