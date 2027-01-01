@@ -8,7 +8,7 @@ async function route(request, env, send) {
   const method = request.method;
   const cookies = Object.fromEntries((request.headers.get('Cookie') || '').split(/;\s*/).map(pair => pair.split('=')));
   if (path.startsWith('/assets/') && !path.startsWith('/assets/posts/')) return env.ASSETS.fetch(request);
-  if (path === '/admin/' || path === '/admin') return env.ASSETS.fetch(request);
+  if (path === '/favicon.ico' || path === '/admin/' || path === '/admin') return env.ASSETS.fetch(request);
   if (path === '/auth/status' && method === 'GET') return status(request, env);
   if (path === '/auth/archive' && method === 'POST') return archive(request, env);
   if (path === '/auth/login' || path === '/auth/callback') {
