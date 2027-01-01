@@ -15,30 +15,11 @@
     <span role="status" id="result-count"></span>
     <span data-i18n data-en="Newest first" data-ko="최신순">Newest first</span>
   </div>
-  <ul class="retro-list">
-    {% for post in site.posts %}
-      {% capture section %}{% include post-section.html post=post %}{% endcapture %}
-      {% assign section = section | strip %}
-      {% unless section == page.stream %}{% continue %}{% endunless %}
-      <li class="retro-item" data-post-file="{{ post.path | split: '/' | last | escape }}">
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
-        <a class="retro-item-title" href="{{ post.url | relative_url }}" data-i18n
-          data-en="{{ post.title | escape }}" data-ko="{{ post.title_ko | default: post.title | escape }}">{{ post.title | escape }}</a>
-        <div class="note-tags">
-          {% for tag in post.tags %}
-            {% unless tag == 'study' or tag == 'tech' or tag == 'hobby' %}
-              <button type="button" data-tag="{{ tag | escape }}" aria-pressed="false">#{{ tag | escape }}</button>
-            {% endunless %}
-          {% endfor %}
-        </div>
-        {% if post.period %}
-          {% include post-period.html period=post.period %}
-        {% elsif post.excerpt %}
-          <p class="retro-excerpt">{{ post.excerpt | strip_html | strip | truncate: 160 | escape }}</p>
-        {% endif %}
-      </li>
-    {% endfor %}
-  </ul>
+  {% if include.groups %}
+    {{ include.groups }}
+  {% else %}
+    <ul class="retro-list">{% include post-cards.html %}</ul>
+  {% endif %}
   <template id="private-card">
     <li class="retro-item secret">
       <time></time>

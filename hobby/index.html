@@ -4,4 +4,36 @@ title: Hobby
 stream: hobby
 ---
 
-{% include posts-list.html %}
+{% capture hobby_groups %}
+<section class="work-section" aria-labelledby="game">
+  <h2 id="game">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges">
+      <path fill="#574268" d="M3 5h14v2h1v3h1v7h-5v-2h-2v-1H8v1H6v2H1v-7h1V7h1z"/>
+      <path fill="#a498df" d="M4 4h12v2h1v3h1v6h-3v-2h-2v-1H7v1H5v2H2V9h1V6h1z"/>
+      <path fill="#e5d9ff" d="M4 4h12v1H4zM3 6h1v3H3z"/>
+      <path fill="#352945" d="M5 6h2v2h2v2H7v2H5v-2H3V8h2z"/>
+      <path fill="#ff5577" d="M14 6h2v2h-2z"/>
+      <path fill="#ffdc73" d="M11 9h2v2h-2z"/>
+    </svg>
+    <span data-i18n data-en="Game" data-ko="게임">Game</span>
+  </h2>
+  <ul class="retro-list project-grid" data-group="game">{% include post-cards.html group="game" %}</ul>
+  <p class="hobby-empty" data-i18n data-en="No game posts yet." data-ko="아직 작성한 게임 글이 없습니다.">No game posts yet.</p>
+</section>
+
+<section class="work-section" aria-labelledby="workout">
+  <h2 id="workout">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges">
+      <path fill="#647296" d="M0 8h20v4H0z"/>
+      <path fill="#dee9ff" d="M0 8h20v2H0z"/>
+      <path fill="#35637a" d="M2 6h2V4h3v12H4v-2H2zm11-2h3v2h2v8h-2v2h-3z"/>
+      <path fill="#55c5b8" d="M2 6h2v7H2zm3-2h2v10H5zm8 0h2v10h-2zm3 2h2v7h-2z"/>
+      <path fill="#abf5dc" d="M2 6h2v2H2zm3-2h2v2H5zm8 0h2v2h-2zm3 2h2v2h-2z"/>
+    </svg>
+    <span data-i18n data-en="Workout" data-ko="운동">Workout</span>
+  </h2>
+  <ul class="retro-list project-grid" data-group="workout">{% include post-cards.html group="workout" %}</ul>
+  <p class="hobby-empty" data-i18n data-en="No workout posts yet." data-ko="아직 작성한 운동 글이 없습니다.">No workout posts yet.</p>
+</section>
+{% endcapture %}
+{% include posts-list.html groups=hobby_groups %}

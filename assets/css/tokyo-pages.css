@@ -63,6 +63,13 @@
 /* Collection cards and the shared detail window. */
 .work-section h2 { margin-top: 0; border: 0; padding: 0; gap: .6rem; }
 .work-section + .work-section { margin-top: 2.75rem; border-top: 1px solid var(--line); padding-top: 1.75rem; }
+.archive:has(.work-section) .archive-meta { margin-bottom: 1.25rem; }
+.archive:has(.work-section):not(:has(.retro-item)) > :is(.archive-search, .tag-filters, .archive-meta),
+.work-section:has(.retro-item) .hobby-empty,
+.archive:has(.retro-item[hidden]) .work-section:not(:has(.retro-item:not([hidden]))) { display: none; }
+.hobby-empty { padding: 1.25rem; border: 1px dashed var(--line); text-align: center; }
+.work-section .retro-list .retro-item + .retro-item { margin-top: 0; }
+.work-section .retro-item { min-width: 0; overflow-wrap: anywhere; }
 .project-card, .retro-item, .study-empty {
   background: var(--panel);
   padding: clamp(1rem, 1.6vw, 1.6rem);
@@ -109,6 +116,7 @@
 .page-heading:has(.write-note:not([hidden])) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
 .write-note[hidden] { display: none; }
 :is([data-post-file], [data-private-id]):has(.post-actions) { position: relative; padding-right: 6rem; }
+.work-section .retro-item:has(.post-actions) { padding-right: clamp(1rem, 1.6vw, 1.6rem); }
 .post-actions {
   position: absolute;
   top: .35rem;

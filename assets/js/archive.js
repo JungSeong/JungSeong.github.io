@@ -6,12 +6,13 @@
   const empty = archive.querySelector('#archive-empty');
   const normalize = text => text.trim().normalize('NFC').toLowerCase();
   const selected = new Set();
-  const list = archive.querySelector('.retro-list');
+  const lists = archive.querySelectorAll('.retro-list');
+  const workoutList = archive.querySelector('[data-group="workout"]');
   let posts;
 
   function rebuild() {
     const counts = new Map();
-    posts = Array.from(list.children, item => {
+    posts = Array.from(archive.querySelectorAll('.retro-item'), item => {
       const { en, ko } = item.querySelector('.retro-item-title').dataset;
       const tags = new Set(Array.from(item.querySelectorAll('[data-tag]'), button => button.dataset.tag));
       for (const tag of tags) counts.set(tag, (counts.get(tag) || 0) + 1);
@@ -58,11 +59,15 @@
   }
 
   archive.addEventListener('private-posts', ({ detail: { cards, admin } }) => {
-    list.querySelectorAll('[data-private-id]').forEach(item => item.remove());
-    const items = [...list.children, ...cards.map(post => privateCard(post, admin))];
+    archive.querySelectorAll('[data-private-id]').forEach(item => item.remove());
+    for (const post of cards) {
+      const workout = workoutList && post.tags.some(tag => ['workout', '운동'].includes(normalize(tag)));
+      (workout ? workoutList : lists[0]).append(privateCard(post, admin));
+    }
     const timestamp = item => Date.parse(item.querySelector('time').dateTime);
-    items.sort((a, b) => timestamp(b) - timestamp(a));
-    list.replaceChildren(...items);
+    for (const list of lists) {
+      list.replaceChildren(...[...list.children].sort((a, b) => timestamp(b) - timestamp(a)));
+    }
     rebuild();
   });
 
@@ -79,7 +84,7 @@
       button.setAttribute('aria-pressed', String(selected.has(button.dataset.tag)));
     }
     archive.querySelector('#result-count').textContent = korean ? '글 ' + total + '개' : total + (total === 1 ? ' post' : ' posts');
-    empty.hidden = total > 0;
+    empty.hidden = total > 0 || (!!workoutList && !posts.length);
     empty.querySelector('button').hidden = !posts.length;
     empty.querySelector('p').textContent = posts.length
       ? (korean ? '검색 조건에 맞는 글이 없습니다.' : 'No matching posts.')
