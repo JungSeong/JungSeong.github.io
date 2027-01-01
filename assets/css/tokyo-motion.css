@@ -7,12 +7,13 @@
   pointer-events: none;
 }
 .weather { image-rendering: pixelated; }
-.daylight { display: none; }
-[data-theme="light"] .daylight { display: block; }
+.daylight { opacity: 0; }
+[data-theme="light"] .daylight { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .daylight > g:not(.casement) { display: none; }
 }
 .studio {
+  --mat: #31485b;
   --pane: #45314d;
   --frame: #2f192c;
   --edge: #6d3b48;
@@ -21,6 +22,7 @@
   --joint: #dc8352;
 }
 [data-theme="light"] .studio {
+  --mat: #327186;
   --pane: #a5cfe2;
   --frame: #473244;
   --edge: #ffcb91;
@@ -28,8 +30,34 @@
   --rim: #fff6dd;
   --joint: #cea08d;
 }
+/* Equal-length links fold symmetrically so the hips stay above the feet. */
+@property --knee-fold {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 84deg;
+}
+@property --neck-fold {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 91deg;
+}
+.duck-rig { --knee-fold: 84deg; --neck-fold: 91deg; }
+[data-theme="light"] .duck-rig { --knee-fold: 14deg; --neck-fold: 0deg; }
+.duck-shin { transform: rotate(var(--knee-fold)); }
+.duck-thigh { transform: rotate(calc(-2 * var(--knee-fold))); }
+.duck-torso { transform: translateY(calc(37px - 38px * cos(var(--knee-fold)))); }
+.duck-neck { transform: rotate(var(--neck-fold)); }
+.duck-hinge { transform: rotate(calc(-2 * var(--neck-fold))); }
+.duck-camera { transform: rotate(calc(var(--neck-fold) * 77 / 91)); }
+.duck-cover {
+  transform-origin: 435px 534px;
+  transform: rotate(calc(14deg - var(--knee-fold)));
+}
+.duck-shade { opacity: .36; }
+[data-theme="light"] .duck-shade { opacity: 0; }
+
 .lamp { opacity: 0; }
-[data-theme="light"] .lamp { display: none; }
+[data-theme="light"] .lamp > * { opacity: 0; }
 .day-detail { opacity: 0; }
 [data-theme="light"] .day-detail { opacity: 1; }
 .scene.paused *, .scene.paused *::before, .scene.paused *::after { animation-play-state: paused; }
@@ -74,28 +102,32 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Capture the illustration as one layer. The header and journal stay live. */
-  :root { view-transition-name: none; }
-  .lab { view-transition-name: lab; }
-  ::view-transition { pointer-events: none; }
-  ::view-transition-old(lab), ::view-transition-new(lab) {
-    animation: none;
-    mix-blend-mode: normal;
+  [data-twilight] :is(body, .topbar, .brand, nav a, #language-toggle),
+  [data-twilight] .journal :is(h1, h3, p, ul, a, button, small, .dates) {
+    transition: background-color 1.5s ease-in-out, border-color 1.5s, color .1s .56s;
   }
-  [data-theme="light"]::view-transition-new(lab),
-  [data-theme="dark"]::view-transition-old(lab) {
-    z-index: 1;
-    /* 60 visible columns. Move four pixels per step to keep the dither aligned. */
-    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 4' preserveAspectRatio='none' shape-rendering='crispEdges'>\
-      <path stroke='white' stroke-dasharray='1 3' d='M60 .5H74M67 1.5H79M62 2.5H72M65 3.5H81'/>\
-      <path d='M72 0H144V4H79V3H72V2H77V1H72Z'/></svg>");
-    mask-size: 240% 4.5%;
-    mask-repeat: repeat-y;
-    animation: daylight-wipe .78s steps(21) both;
+  [data-twilight] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(#382660a8, #ca537a61 49%, #ffac5059);
+    animation: dusk 1.85s both;
   }
-  [data-theme="dark"]::view-transition-old(lab) { animation-direction: reverse; }
-  @supports not (view-transition-name: lab) {
-    .sunny, .day-detail { transition: opacity .5s ease; }
+  [data-twilight="dawn"] body::after { animation: dawn 1.85s both; }
+  .studio :is(path, rect) { transition: fill 1.45s; }
+  .sunny, .day-detail, .daylight, .studio .duck-shade, .studio .lamp > * { transition: opacity 1.45s ease-in-out; }
+
+  .duck-rig {
+    transition: --knee-fold 1.08s ease-in-out, --neck-fold 1.2s ease-in-out;
+  }
+  [data-theme="light"] .duck-rig {
+    transition-duration: 1.2s, 1.08s;
+  }
+  [data-theme="dark"] .duck:not(:hover, :focus-visible, .greeting) .sleep {
+    opacity: 0;
+    animation-delay: 1.22s;
   }
   .wrist { transform-origin: 265px 433px; animation: adjust 8s ease-in-out infinite; }
   .jaw-left { transform-origin: 275px 445px; animation: grip 8s ease-in-out infinite; }
@@ -178,7 +210,14 @@
   .life li:hover .wave.far { animation-delay: .4s; }
 }
 
-@keyframes daylight-wipe { to { mask-position: 100% 0; } }
+@keyframes dusk {
+  0%, 100% { opacity: 0; }
+  38% { opacity: 1; }
+}
+@keyframes dawn {
+  0%, 100% { opacity: 0; }
+  55% { opacity: 1; }
+}
 @keyframes adjust {
   0%, 12%, 100% { transform: rotate(0deg); }
   28%, 43% { transform: rotate(2.2deg); }

@@ -82,19 +82,22 @@
     ctx.globalAlpha = 1;
   }
 
+  let rainLevel;
   let visible = false;
   let frame, last, time = 0;
   function draw(now) {
     frame = requestAnimationFrame(draw);
     const day = document.documentElement.dataset.theme === 'light';
     const elapsed = now - last;
-    if (elapsed < (day ? 60 : 32)) return;
+    if (elapsed < (day && !rainLevel ? 60 : 32)) return;
     time += Math.min(elapsed, 100) / 1000;
     last = now;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const count = mobile.matches ? 125 : drops.length;
-    if (day) dust(time, count);
-    else rain(time, count);
+    const change = Math.min(elapsed, 100) / 1500;
+    rainLevel = Math.max(0, Math.min(1, rainLevel + (day ? -change : change)));
+    if (rainLevel < 1) dust(time, count * (1 - rainLevel));
+    if (rainLevel > 0) rain(time, count * rainLevel);
   }
 
   function sync() {
@@ -105,6 +108,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
+    rainLevel = document.documentElement.dataset.theme === 'light' ? 0 : 1;
     last = performance.now();
     frame = requestAnimationFrame(draw);
   }
