@@ -17,7 +17,7 @@ css:
     </svg>
     <span data-i18n data-en="Game" data-ko="게임">Game</span>
   </h2>
-  <p class="game-intro" data-i18n
+  <p class="hobby-intro" data-i18n
      data-en="Here are the games I’m playing, have played, or plan to play."
      data-ko="지금 플레이 중이거나, 예전에 즐겼거나, 앞으로 해 보고 싶은 게임들입니다.">Here are the games I’m playing, have played, or plan to play.</p>
   <div class="project-grid" id="games">
@@ -45,6 +45,19 @@ css:
     </svg>
     <span data-i18n data-en="Workout" data-ko="운동">Workout</span>
   </h2>
+  <p class="hobby-intro" data-i18n
+     data-en="- 5 years of calisthenics and weight training"
+     data-ko="- 맨몸 운동과 웨이트 트레이닝 5년">- 5 years of calisthenics and weight training</p>
+  <article class="project-card race-card">
+    <img src="{{ '/assets/workout/k-run-2026.webp' | relative_url }}" width="1200" height="1600" loading="lazy"
+         alt="K-RUN Challenge 10 km finisher’s medal" data-alt-en="K-RUN Challenge 10 km finisher’s medal"
+         data-alt-ko="K-RUN Challenge 10km 완주 메달">
+    <div class="card-face">
+      <span class="project-status status-done" data-i18n data-en="10 km Finisher" data-ko="10km 완주">10 km Finisher</span>
+      <h3>K-RUN Challenge</h3>
+      {% include post-period.html period="2026.10.25" %}
+    </div>
+  </article>
 </section>
 
 <dialog id="game-detail" aria-labelledby="game-title">

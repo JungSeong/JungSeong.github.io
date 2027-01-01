@@ -1,6 +1,8 @@
-#game { margin-bottom: .45rem; }
-#workout { margin-bottom: 0; }
-.game-intro { margin-bottom: 1.6rem; font-size: 1.03rem; line-height: 1.65; text-wrap: pretty; }
+#game, #workout { margin-bottom: .45rem; }
+.hobby-intro { margin-bottom: 1.6rem; font-size: 1.03rem; line-height: 1.65; text-wrap: pretty; }
+.race-card { flex-direction: row; align-items: center; gap: 0; padding: 0; }
+.race-card img { width: 38%; height: auto; aspect-ratio: 1.1; object-fit: cover; object-position: center bottom; }
+.race-card .card-face { padding: clamp(1rem, 3vw, 2.25rem); }
 #games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .game-card {
   gap: 0;
@@ -51,7 +53,9 @@
 }
 #game-detail a { font-size: .97rem; font-weight: 700; }
 @media (max-width: 680px) {
-  .game-intro { font-size: .95rem; }
+  .hobby-intro { font-size: clamp(.875rem, 4.45vw, .95rem); }
+  .race-card { flex-direction: column; }
+  .race-card img { width: 100%; }
   #games { grid-template-columns: 1fr; gap: .95rem; }
   .game-info { padding: .75rem 1rem; }
   .game-name { font-size: 1.15rem; }
