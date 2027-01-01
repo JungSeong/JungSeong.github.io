@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handle } from '../worker/router.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { privatePosts, schema } from '../worker/private.mjs';
 
 const origin = 'https://admin.example';
 const filename = '2026-12-31-로봇.md';
 const path = '/api/posts/' + encodeURIComponent(filename);
-const note = { section: 'tech', title: 'Test', korean: '로봇', period: '2026', tags: ['C++'], source: '## Body' };
+const note = { section: 'tech', title: '로봇 Test', period: '2026', tags: ['C++'], source: '## Body' };
 const post = { mode: '100644', type: 'blob', path: filename, sha: 'old' };
-const content = '---\nlayout: post\ntitle: test\ncustom: keep\n---\n\nExisting';
+const content = '---\nlayout: post\ntitle: test\ntitle_ko: 기존 제목\ncustom: keep\n---\n\nExisting';
 const ok = value => Response.json(value);
 
 function fixture(files = [post]) {
@@ -73,8 +75,48 @@ function fixture(files = [post]) {
     }
     return callback;
   }
-  return { calls, request, login, config, sessions };
+  return { calls, request, login, config, sessions, env };
 }
+
+test('private posts require an owner session, survive logout and never reach GitHub', async t => {
+  const f = fixture();
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec(schema);
+  const sql = { exec(query, ...params) {
+    const rows = db.prepare(query).all(...params);
+    return { toArray: () => rows.map(row => ({ ...row })) };
+  } };
+  f.env.PRIVATE_POSTS = { getByName: () => ({ run: (...args) => privatePosts(sql, ...args) }) };
+  const list = '/api/private-posts';
+  const data = { note: { ...note, private: true, images: { 'image-12345678': 'data:image/png;base64,AAAA' } } };
+  assert.equal((await f.request(list)).status, 401);
+  f.config.user = 1;
+  assert.equal((await f.login()).status, 403);
+  assert.equal((await f.request(list, 'POST', data)).status, 401);
+  f.config.user = 59960293;
+  await f.login();
+  assert.equal((await f.request(path, 'POST', data)).status, 400);
+  assert.equal((await f.request(list, 'POST', data, 'https://other.example')).status, 403);
+  const { id, version } = await (await f.request(list, 'POST', data)).json();
+  const url = list + '/' + id;
+  assert.deepEqual(await (await f.request(list)).json(), [{ id, title: note.title }]);
+  await f.request('/api/logout', 'POST', {});
+  for (const method of ['GET', 'PUT', 'DELETE']) assert.equal((await f.request(url, method)).status, 401);
+  await f.login();
+  const read = await f.request(url);
+  assert.equal(read.headers.get('Cache-Control'), 'private, no-store');
+  assert.deepEqual((await read.json()).note, data.note);
+  const edit = { version, note: { ...data.note, title: 'Changed' } };
+  const updated = await (await f.request(url, 'PUT', edit)).json();
+  assert.notEqual(updated.version, version);
+  assert.equal((await f.request(url, 'PUT', edit)).status, 409);
+  assert.equal((await f.request(url, 'DELETE', { version })).status, 409);
+  assert.equal((await f.request(url, 'DELETE', updated)).status, 200);
+  assert.equal((await f.request(url)).status, 404);
+  assert.deepEqual(await (await f.request(list)).json(), []);
+  assert.equal(f.calls.length, 0);
+});
 
 test('anonymous users cannot access private editor or API', async () => {
   const f = fixture();
@@ -109,6 +151,8 @@ test('first post and image share one fast-forward commit', async () => {
   assert.equal(result.status, 200);
   const json = await result.json();
   assert(json.post.content.includes('assets/posts/2026-12-31-로봇/'));
+  assert(json.post.content.includes('title: 로봇 Test'));
+  assert(!json.post.content.includes('title_ko:'));
   assert(!json.post.content.includes('base64'));
   const tree = f.calls.find(c => c.endpoint === '/git/trees').data;
   assert.equal(tree.base_tree, 'root');
@@ -123,6 +167,7 @@ test('edit preserves trusted metadata and ignores client-supplied paths', async 
   const result = await f.request(path, 'PUT', { sha: 'old', note: { ...note, extra: { permalink: '/admin/' } } });
   const json = await result.json();
   assert(json.post.content.includes('custom: keep'));
+  assert(json.post.content.includes('title_ko: 기존 제목'));
   assert(!json.post.content.includes('permalink'));
   assert.equal(json.post.sha, 'blob');
 });

@@ -1,4 +1,4 @@
-import { check, github, posts } from './github.mjs';
+import { check, github, posts, validate } from './github.mjs';
 import { currentSession, login, logout, redirect } from './auth.mjs';
 
 async function route(request, env, send) {
@@ -36,19 +36,36 @@ async function route(request, env, send) {
     const { commit, status } = await api('/pages/builds/latest');
     return Response.json({ commit, status });
   }
-  const match = path.match(/^\/api\/posts(?:\/([^/]+))?$/);
+  const match = path.match(/^\/api\/(posts|private-posts)(?:\/([^/]+))?$/);
   check(match && ['GET', 'POST', 'PUT', 'DELETE'].includes(method), 404, 'Not found');
+  const isPrivate = match[1] === 'private-posts';
   let name, body;
   try {
-    name = match[1] && decodeURIComponent(match[1]);
+    name = match[2] && decodeURIComponent(match[2]);
     if (method !== 'GET') {
-      check(Number(request.headers.get('Content-Length') || Infinity) <= 12 * 1024 * 1024, 413, 'Limit: 12 MiB per request');
+      const limit = isPrivate ? 6 : 12;
+      check(Number(request.headers.get('Content-Length') || Infinity) <= limit * 1024 * 1024, 413, 'Limit: ' + limit + ' MiB per request');
       body = await request.json();
     }
   } catch (error) {
     if (error instanceof Response) throw error;
     check(false, 400);
   }
+  if (isPrivate) {
+    if (name) check(/^[a-f0-9-]{36}$/.test(name), 400, 'Invalid private post ID');
+    if (method !== 'GET') {
+      check(method === 'POST' ? !name : name && typeof body?.version === 'string');
+      if (method !== 'DELETE') {
+        check(body?.note?.private === true);
+        validate(body.note);
+      }
+    }
+    const result = await env.PRIVATE_POSTS.getByName('owner').run(method, name, body);
+    if (method === 'GET') check(result, 404, 'Private post not found');
+    check(result, 409, 'Private post changed or deleted. Reopen it before saving.');
+    return Response.json(result);
+  }
+  check(!body?.private && !body?.note?.private, 400, 'Private posts cannot be published to GitHub');
   return Response.json(await posts(api, method, name, body));
 }
 

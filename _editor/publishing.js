@@ -2,7 +2,7 @@ import { postFilename, readNote } from './markdown';
 
 const field = id => document.getElementById(id);
 
-export function setupPublishing({ snapshot, save, commitTags, load, localize }) {
+export function setupPublishing({ snapshot, save, commitTags, load, localize, privateSaved }) {
   const select = field('published-posts');
   const publish = field('publish');
   const remove = field('remove-post');
@@ -11,6 +11,7 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize }) 
   const commit = field('commit-link');
   const panel = document.querySelector('.composer');
   const postUrl = name => '/api/posts/' + encodeURIComponent(name);
+  const privateUrl = id => '/api/private-posts' + (id ? '/' + encodeURIComponent(id) : '');
   let watching;
 
   async function api(path, method = 'GET', data) {
@@ -26,19 +27,31 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize }) 
     return value;
   }
 
-  function show(remote) {
-    field('remote-name').textContent = remote ? '_posts/' + remote.name : '';
-    publish.dataset.en = remote ? 'Update' : 'Publish';
-    publish.dataset.ko = remote ? '수정 발행' : '발행';
+  function show(remote, isPrivate) {
+    field('publisher-target').textContent = isPrivate ? 'JungSeong · Cloudflare' : 'JungSeong · master';
+    field('private-post').checked = isPrivate;
+    field('private-post').disabled = !!remote;
+    field('private-hint').hidden = !isPrivate;
+    for (const id of ['save', 'download', 'draft-hint']) field(id).hidden = isPrivate;
+    field('remote-name').textContent = remote?.name ? '_posts/' + remote.name : '';
+    publish.dataset.en = isPrivate ? 'Save privately' : remote ? 'Update' : 'Publish';
+    publish.dataset.ko = isPrivate ? '비밀글 저장' : remote ? '수정 발행' : '발행';
     publish.textContent = localize(publish.dataset.en, publish.dataset.ko);
     remove.hidden = !remote;
+    if (isPrivate) {
+      watching = null;
+      commit.hidden = true;
+      status.textContent = '';
+    }
   }
 
   async function list() {
-    const posts = await api('/api/posts');
+    const [privatePosts, posts] = await Promise.allSettled([api(privateUrl()), api('/api/posts')]);
     select.length = 1;
-    for (const post of posts) select.add(new Option(post.name, post.name));
+    for (const post of privatePosts.value || []) select.add(new Option('🔒 ' + post.title, post.id));
+    for (const post of posts.value || []) select.add(new Option(post.name, post.name));
     edit.disabled = true;
+    if (privatePosts.reason || posts.reason) throw privatePosts.reason || posts.reason;
   }
 
   async function watch(sha, attempt = 0) {
@@ -59,14 +72,17 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize }) 
     }
   }
 
-  async function run(action) {
+  async function run(action, savingPrivate = false) {
     if (panel.inert) return;
     panel.inert = true;
     watching = null;
     commit.hidden = true;
-    status.textContent = localize('Connecting to GitHub…', 'GitHub 연결 중…');
+    status.textContent = localize('Working…', '처리 중…');
     try {
-      if (!await save()) throw new Error(localize('Save the draft first.', '초안을 먼저 저장하세요.'));
+      if (!savingPrivate && !await save()) {
+        status.textContent = '';
+        return;
+      }
       await action();
     } catch (error) {
       status.textContent = error.message;
@@ -82,6 +98,12 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize }) 
 
   select.onchange = () => { edit.disabled = !select.value; };
   edit.onclick = () => run(async () => {
+    if (!select.value.endsWith('.md')) {
+      const { id, version, note } = await api(privateUrl(select.value));
+      load({ ...note, private: true, remote: { id, version } });
+      status.textContent = localize('Private post loaded.', '비밀글을 불러왔습니다.');
+      return;
+    }
     open(await api(postUrl(select.value)));
     status.textContent = localize('Loaded from GitHub.', 'GitHub에서 불러왔습니다.');
   });
@@ -93,19 +115,30 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize }) 
       status.textContent = localize('Enter a title and body.', '제목과 본문을 입력하세요.');
       return;
     }
+    const { title, period, section, tags, source, images } = note;
+    const used = Object.fromEntries(Object.entries(images).filter(([ref]) => source.includes('](' + ref + ')')));
+    const data = { title, period, section, tags, source, images: used };
+    const method = deleting ? 'DELETE' : note.remote ? 'PUT' : 'POST';
+    if (note.private) {
+      if (deleting && !confirm(localize('Delete this private post and its images?', '비밀글과 첨부 이미지를 삭제할까요?'))) return;
+      return run(async () => {
+        const result = await api(privateUrl(note.remote?.id), method, {
+          version: note.remote?.version, note: deleting ? undefined : { ...data, private: true }
+        });
+        if (deleting) load();
+        else await privateSaved(result);
+        status.textContent = deleting ? localize('Private post deleted.', '비밀글 삭제 완료') : localize('Saved privately.', '비밀글 저장 완료');
+        await list();
+      }, true);
+    }
     const name = note.remote?.name || postFilename(note.title);
     const question = deleting
       ? localize('Delete this public post? Images will remain.', '공개 글을 삭제할까요? 첨부 이미지는 유지됩니다.')
       : localize('Publish this draft and its images to the public blog?', '이 글과 첨부 이미지를 블로그에 공개할까요?');
     if (!confirm(question + '\nJungSeong.github.io · master\n_posts/' + name)) return;
     run(async () => {
-      const method = deleting ? 'DELETE' : note.remote ? 'PUT' : 'POST';
       const body = { sha: note.remote?.sha };
-      if (!deleting) {
-        const { title, korean, period, section, tags, source, images } = note;
-        const used = Object.fromEntries(Object.entries(images).filter(([ref]) => source.includes('](' + ref + ')')));
-        body.note = { title, korean, period, section, tags, source, images: used };
-      }
+      if (!deleting) body.note = data;
       const result = await api(postUrl(name), method, body);
       commit.href = 'https://github.com/JungSeong/JungSeong.github.io/commit/' + result.commit;
       commit.textContent = result.commit.slice(0, 7);
@@ -124,8 +157,9 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize }) 
   field('logout').onclick = async () => {
     if (panel.inert) return;
     try {
-      await save();
+      if (!await save()) return;
       await api('/api/logout', 'POST', {});
+      load();
       location.replace('/admin/');
     } catch (error) {
       status.textContent = error.message;

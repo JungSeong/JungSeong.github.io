@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handle } from './router.mjs';
+import { privatePosts, schema } from './private.mjs';
 
 // The browser holds only a random session identifier, never a GitHub token.
 export class Session extends DurableObject {
@@ -19,6 +20,18 @@ export class Session extends DurableObject {
 
   async alarm() {
     await this.clear();
+  }
+}
+
+// Separate from login sessions so logout and session expiry never erase posts.
+export class PrivatePosts extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.storage.sql.exec(schema);
+  }
+
+  run(method, id, body) {
+    return privatePosts(this.ctx.storage.sql, method, id, body);
   }
 }
 

@@ -3,7 +3,7 @@ import { parse, stringify } from 'yaml';
 export const repo = 'JungSeong/JungSeong.github.io';
 const branch = 'master';
 const filenamePattern = /^\d{4}-\d{2}-\d{2}-[\p{L}\p{N}][\p{L}\p{N}._-]*\.md$/u;
-const limits = { title: 240, korean: 240, period: 100, source: 600000 };
+const limits = { title: 240, period: 100, source: 600000 };
 
 export function check(ok, status = 400, message = 'Invalid post data') {
   if (!ok) throw Response.json({ error: message }, { status });
@@ -34,7 +34,7 @@ function toBase64(value) {
   return btoa(raw);
 }
 
-function validate(note) {
+export function validate(note) {
   check(note && ['posts', 'tech', 'hobby'].includes(note.section));
   for (const [key, length] of Object.entries(limits)) {
     check(typeof note[key] === 'string' && note[key].length <= length);
@@ -43,12 +43,12 @@ function validate(note) {
   check(Array.isArray(note.tags) && note.tags.length <= 60 &&
     note.tags.every(tag => typeof tag === 'string' && tag.trim() && tag.length <= 80));
   check(!/[{}<>]/.test(note.tags.join('')), 400, 'Invalid tag');
-  check(!/{[{%]/.test(note.source), 400, 'Liquid templates are not supported in posts');
 }
 
 // Only upload referenced raster images. Their paths are chosen by the server.
 function prepare(note, filename, existing) {
   validate(note);
+  check(!/{[{%]/.test(note.source), 400, 'Liquid templates are not supported in posts');
   const images = new Map();
   const source = note.source.replace(/(!\[[^\]\n]*\]\()(image-[\da-f]{8})\)/g, (_, prefix, id) => {
     if (!images.has(id)) {
@@ -65,8 +65,6 @@ function prepare(note, filename, existing) {
   });
   const metadata = { ...existing, layout: 'post', section: note.section, title: note.title, tags: note.tags };
   if (note.section === 'hobby') metadata.tags = [...new Set(['hobby', ...note.tags])];
-  if (note.korean) metadata.title_ko = note.korean;
-  else delete metadata.title_ko;
   if (note.period) metadata.period = note.period;
   else delete metadata.period;
   if (/\$[^$]+\$/.test(source)) metadata.math = true;
