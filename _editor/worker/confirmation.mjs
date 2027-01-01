@@ -38,6 +38,7 @@ export async function confirmation(url, back, api, env) {
 <html lang="${ko ? 'ko' : 'en'}" data-theme="${query.get('theme') === 'light' ? 'light' : 'dark'}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${heading} · JungSeong</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/tokyo/teto-192.png">
 <link rel="stylesheet" href="/assets/css/tokyo.css">
 <link rel="stylesheet" href="/assets/css/tokyo-pages.css">
 <link rel="stylesheet" href="/assets/css/editor.css">

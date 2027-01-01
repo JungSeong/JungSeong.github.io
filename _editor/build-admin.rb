@@ -12,7 +12,7 @@ Dir.mktmpdir('blog-admin') do |temp|
              assets/editor/editor.js assets/editor/math.css assets/editor/licenses.txt
              assets/tokyo/galmuri11-bold.woff2 assets/tokyo/jersey-10.woff2
              assets/tokyo/Galmuri-LICENSE.txt assets/tokyo/Jersey-10-LICENSE.txt
-             assets/tokyo/kasane-teto.svg assets/tokyo/search.svg assets/tokyo/globe.svg
+             assets/tokyo/kasane-teto.svg assets/tokyo/teto-192.png assets/tokyo/search.svg assets/tokyo/globe.svg
              assets/tokyo/sun.svg assets/tokyo/moon.svg]
   files.each do |file|
     target = File.join(__dir__, '.admin', file)
