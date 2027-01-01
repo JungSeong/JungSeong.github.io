@@ -1,5 +1,5 @@
 import { check, github, posts, validate } from './github.mjs';
-import { currentSession, login, logout, redirect, status, blogUrl } from './auth.mjs';
+import { archive, currentSession, login, logout, redirect, status, blogUrl } from './auth.mjs';
 import { confirmation } from './confirmation.mjs';
 
 async function route(request, env, send) {
@@ -10,6 +10,7 @@ async function route(request, env, send) {
   if (path.startsWith('/assets/') && !path.startsWith('/assets/posts/')) return env.ASSETS.fetch(request);
   if (path === '/admin/' || path === '/admin') return env.ASSETS.fetch(request);
   if (path === '/auth/status' && method === 'GET') return status(request, env);
+  if (path === '/auth/archive' && method === 'POST') return archive(request, env);
   if (path === '/auth/login' || path === '/auth/callback') {
     check(method === 'GET', 405);
     return login(url, cookies, env, send);
@@ -26,7 +27,7 @@ async function route(request, env, send) {
     check(method === 'GET', 405);
     const back = blogUrl(url.searchParams.get('return_to'));
     if (!token) return redirect('/auth/login?return_to=' + encodeURIComponent(back.href));
-    return confirmation(url, back, github(token, send));
+    return confirmation(url, back, github(token, send), env);
   }
   check(token, 401, 'Sign in again at /admin/');
   if (method !== 'GET') {

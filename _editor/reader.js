@@ -12,9 +12,9 @@ function showPost(id, note) {
   const title = field('reader-title');
   title.removeAttribute('data-i18n');
   title.textContent = note.title;
-  back.href = '/admin/private/?section=' + note.section;
-  back.dataset.en = '← Private posts';
-  back.dataset.ko = '← 비밀글 목록';
+  back.href = '/' + note.section + '/';
+  back.dataset.en = '← ' + sections[note.section];
+  back.dataset.ko = '← 글 목록';
   back.textContent = ko() ? back.dataset.ko : back.dataset.en;
   field('edit-private').href = '/admin/editor/?private=' + encodeURIComponent(id);
   field('edit-private').hidden = false;

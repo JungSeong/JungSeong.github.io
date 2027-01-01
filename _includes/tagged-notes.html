@@ -1,8 +1,0 @@
-<ul class="retro-list">
-  {% for note in include.notes %}
-    <li class="retro-item" data-post-file="{{ note.path | split: '/' | last | escape }}">
-      <a class="retro-item-title" href="{{ note.url | relative_url }}" data-i18n data-en="{{ note.title | escape }}" data-ko="{{ note.title_ko | default: note.title | escape }}">{{ note.title | escape }}</a>
-      <time datetime="{{ note.date | date_to_xmlschema }}">{{ note.date | date: "%Y.%m.%d" }}</time>
-    </li>
-  {% endfor %}
-</ul>

@@ -5,6 +5,12 @@ export const schema = `CREATE TABLE IF NOT EXISTS posts (
 
 // Each mutation is a single statement, including the version check.
 export function privatePosts(sql, method, id, body) {
+  if (method === 'LIST') {
+    const rows = sql.exec(`SELECT id, title, updated, json_extract(note, '$.tags') AS tags,
+      json_extract(note, '$.period') AS period FROM posts
+      WHERE json_extract(note, '$.section') = ? ORDER BY updated DESC`, id).toArray();
+    return rows.map(row => ({ ...row, tags: JSON.parse(row.tags) }));
+  }
   if (method === 'GET') {
     if (!id) return sql.exec(`SELECT id, title, updated, json_extract(note, '$.section') AS section
       FROM posts ORDER BY updated DESC`).toArray();

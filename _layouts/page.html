@@ -5,14 +5,8 @@ layout: tokyo
 <article class="page-content">
   {% if page.layout == 'post' %}{% capture stream %}{% include post-section.html post=page %}{% endcapture %}{% endif %}
   <header class="page-heading"{% if page.layout == 'post' %} data-post-file="{{ page.path | split: '/' | last | escape }}" data-section="{{ stream | strip | escape }}"{% endif %}>
-    {% if page.stream or page.url == '/hobby/' %}
-      <a class="private-notes" hidden>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-          <path fill-rule="evenodd" d="M5 1h6v2h2v4h2v8H1V7h2V3h2zm0 6h6V3H5zm2 2v4h2V9z"/>
-        </svg>
-        <span data-i18n data-en="Private" data-ko="비밀글">Private</span>
-      </a>
-      <a class="write-note" href="{{ '/admin/editor/' | relative_url }}#{{ page.stream | default: 'hobby' }}"{% unless jekyll.environment == 'development' %} hidden{% endunless %}>
+    {% if page.stream %}
+      <a class="write-note" href="{{ '/admin/editor/' | relative_url }}#{{ page.stream }}"{% unless jekyll.environment == 'development' %} hidden{% endunless %}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M11 1h2v1h1v1h1v2h-2V4h-1V3h-1zM9 3l4 4-7 7H2v-4zm-5 8v1h1l1-1-1-1z" fill-rule="evenodd"/></svg>
         <span data-i18n data-en="Write" data-ko="글쓰기">Write</span>
       </a>

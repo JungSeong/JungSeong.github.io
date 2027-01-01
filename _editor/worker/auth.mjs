@@ -16,11 +16,35 @@ export function blogUrl(value) {
 }
 
 // The object ID can only be used to check expiry. It is not the session cookie.
-function destination(back, session) {
+async function destination(back, session) {
   if (!back) return '/admin/editor/';
   const url = blogUrl(back);
-  url.hash = new URLSearchParams({ 'blog-login': session.id.toString(), anchor: url.hash.slice(1) });
+  const marker = new URLSearchParams({ 'blog-login': session.id.toString(), anchor: url.hash.slice(1) });
+  if (/^\/(posts|tech|hobby|study|retrospective)\/(index\.html)?$/.test(url.pathname)) {
+    marker.set('blog-archive', await session.archiveKey(url.origin, true));
+  }
+  url.hash = marker;
   return url.href;
+}
+
+// A separate, origin-bound grant only permits reading cards in a single section.
+export async function archive(request, env) {
+  const origin = request.headers.get('Origin');
+  check(blogs.has(origin), 403);
+  check(Number(request.headers.get('Content-Length') || Infinity) < 512, 400);
+  const { ref, grant, section } = await request.json().catch(() => null) || {};
+  check(['posts', 'tech', 'hobby'].includes(section));
+  check(/^[a-f0-9]{64}$/.test(ref) && typeof grant === 'string' && grant, 401);
+  let session;
+  try {
+    session = env.SESSIONS.get(env.SESSIONS.idFromString(ref));
+  } catch {
+    check(false, 401);
+  }
+  const headers = { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
+  if (await session.archiveKey(origin) !== grant) return new Response(null, { status: 401, headers });
+  const cards = await env.PRIVATE_POSTS.getByName('owner').run('LIST', section);
+  return Response.json(cards, { headers });
 }
 
 export async function status(request, env) {
@@ -53,7 +77,14 @@ export async function login(url, cookies, env, send) {
     const back = url.searchParams.get('return_to');
     if (back) blogUrl(back);
     const session = currentSession(env, cookies);
-    if (session && await session.read()) return redirect(destination(back, session));
+    const resume = url.searchParams.get('resume');
+    const active = session && await session.read();
+    if (resume && (!active || session.id.toString() !== resume)) {
+      const target = blogUrl(back);
+      target.hash = new URLSearchParams({ 'blog-logout': '1', anchor: target.hash.slice(1) });
+      return redirect(target.href);
+    }
+    if (active) return redirect(await destination(back, session));
     const state = random(), verifier = random();
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(hash))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
@@ -80,7 +111,7 @@ export async function login(url, cookies, env, send) {
   const seconds = Math.min(token.expires_in || 3600, 3600);
   const session = env.SESSIONS.get(env.SESSIONS.idFromName(sid));
   await session.store(token.access_token, Date.now() + seconds * 1000);
-  const response = redirect(destination(decodeURIComponent(back), session));
+  const response = redirect(await destination(decodeURIComponent(back), session));
   response.headers.append('Set-Cookie', cookie(loginCookie, '', 0));
   response.headers.append('Set-Cookie', cookie(sessionCookie, sid, seconds));
   return response;

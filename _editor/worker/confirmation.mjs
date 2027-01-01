@@ -4,15 +4,22 @@ import { check, posts } from './github.mjs';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 // Keep the destructive request on the Worker origin with its HttpOnly cookie.
-export async function confirmation(url, back, api) {
+export async function confirmation(url, back, api, env) {
   const query = url.searchParams;
   const ko = query.get('lang') === 'ko';
   const t = (en, kr) => ko ? kr : en;
-  const name = query.get('post');
+  const privateId = query.get('private');
+  const name = privateId || query.get('post');
   check(name || query.get('action') === 'logout');
   const heading = name ? t('Delete post?', '글을 삭제할까요?') : t('Sign out?', '로그아웃할까요?');
   let title, sha;
-  if (name) {
+  if (privateId) {
+    check(/^[a-f0-9-]{36}$/.test(privateId));
+    const post = await env.PRIVATE_POSTS.getByName('owner').run('GET', privateId);
+    check(post, 404, 'Private post not found');
+    title = post.note.title;
+    sha = post.version;
+  } else if (name) {
     const file = await posts(api, 'GET', name);
     sha = file.sha;
     const front = file.content.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
@@ -36,7 +43,8 @@ export async function confirmation(url, back, api) {
 <link rel="stylesheet" href="/assets/css/editor.css">
 <main class="admin-login page-content">
   <h1>${heading}</h1>
-  ${name ? `<strong>${escape(title)}</strong><p>${escape(name)}</p>
+  ${privateId ? `<strong>${escape(title)}</strong>
+  <p>${t('This deletes the private post and its images.', '비밀글과 첨부 이미지를 삭제합니다.')}</p>` : name ? `<strong>${escape(title)}</strong><p>${escape(name)}</p>
   <p>${t('This removes the public post from GitHub. Images and Git history remain.', 'GitHub에서 공개 글을 삭제합니다. 첨부 이미지와 Git 기록은 유지됩니다.')}</p>` : ''}
   <p role="status"></p>
   <div class="draft-actions">
@@ -52,9 +60,9 @@ button.onclick = async () => {
   const message = document.querySelector('[role=status]');
   message.textContent = '${t('Working…', '처리 중…')}';
   try {
-    const response = await fetch(name ? '/api/posts/' + encodeURIComponent(name) : '/api/logout', {
+    const response = await fetch(name ? '${privateId ? '/api/private-posts/' : '/api/posts/'}' + encodeURIComponent(name) : '/api/logout', {
       method: name ? 'DELETE' : 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sha }), redirect: 'error'
+      body: JSON.stringify(${privateId ? '{ version: sha }' : '{ sha }'}), redirect: 'error'
     });
     if (response.ok) {
       if (name) await response.json();

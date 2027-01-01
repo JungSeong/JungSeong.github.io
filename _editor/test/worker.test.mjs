@@ -21,6 +21,12 @@ function fixture(files = [post]) {
       async store(token, expires) { sessions.set(id, { token, expires }); },
       async read() { return sessions.get(id)?.token; },
       async expiresAt() { return sessions.get(id)?.expires || 0; },
+      async archiveKey(origin, create) {
+        const session = sessions.get(id);
+        if (!session || session.expires <= Date.now()) return null;
+        if (create) session[origin] ||= crypto.randomUUID();
+        return session[origin];
+      },
       async clear() { sessions.delete(id); }
     }) },
     ASSETS: { fetch: () => new Response('editor') }
@@ -141,6 +147,42 @@ function privateStore(t) {
   } };
   return { run: (...args) => privatePosts(sql, ...args) };
 }
+
+test('archive grants only reveal selected metadata for this session and origin', async t => {
+  const f = privateFixture(t);
+  const blog = 'https://jungseong.github.io';
+  const back = '?return_to=' + encodeURIComponent(blog + '/tech/');
+  const response = await f.login(false, back);
+  const marker = new URLSearchParams(new URL(response.headers.get('location')).hash.slice(1));
+  const ref = marker.get('blog-login');
+  const grant = marker.get('blog-archive');
+  const data = { ref, grant, section: 'tech' };
+  const read = (body = data, from = blog) => f.request('/auth/archive', 'POST', body, from);
+  const saved = { note: { ...note, private: true, images: {} } };
+  const { id, version } = await (await f.request('/api/private-posts', 'POST', saved)).json();
+  await f.request('/api/private-drafts', 'POST', saved);
+  assert.equal((await read({ ...data, grant: ref })).status, 401);
+  assert.equal((await read({ ...data, grant: undefined })).status, 401);
+  assert.equal((await read(data, 'https://example.com')).status, 403);
+  assert.equal((await read(data, 'http://localhost:4000')).status, 401);
+  assert.equal((await read({ ...data, section: 'drafts' })).status, 400);
+  assert.deepEqual(await (await read({ ...data, section: 'posts' })).json(), []);
+  const result = await read();
+  assert.equal(result.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal(result.headers.get('Access-Control-Allow-Origin'), blog);
+  const cards = await result.json();
+  assert.deepEqual(cards, [{ id, updated: cards[0].updated, title: note.title, period: note.period, tags: note.tags }]);
+  const confirm = '/admin/confirm/' + back + '&private=' + id;
+  const page = await (await f.request(confirm)).text();
+  assert(page.includes(note.title) && page.includes(version) && page.includes('/api/private-posts/'));
+  assert.equal((await f.request('/api/private-posts/' + id)).status, 200);
+  assert.equal(f.calls.length, 0);
+  await f.request('/api/logout', 'POST', {});
+  assert.equal((await read()).status, 401);
+  assert.equal((await f.request(confirm)).status, 303);
+  const resume = await f.request('/auth/login' + back + '&resume=' + ref);
+  assert(resume.headers.get('location').includes('blog-logout'));
+});
 
 test('private drafts can be incomplete and never overwrite saved posts', async t => {
   const f = privateFixture(t);

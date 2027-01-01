@@ -105,11 +105,10 @@
 .modal-content ul { padding-left: 1.25em; color: var(--copy); }
 .modal-links { gap: 1.5rem; }
 
-/* Posts and Tech */
+/* Posts, Tech and Hobby */
 .page-heading:has(.write-note:not([hidden])) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
-.private-notes:not([hidden]) { order: 1; margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; }
 .write-note[hidden] { display: none; }
-[data-post-file]:has(.post-actions) { position: relative; padding-right: 6rem; }
+:is([data-post-file], [data-private-id]):has(.post-actions) { position: relative; padding-right: 6rem; }
 .post-actions {
   position: absolute;
   top: .35rem;
@@ -155,6 +154,35 @@
 .post-period svg { flex: none; }
 .retro-item .post-period { margin-top: 1rem; }
 .archive .retro-item:has(a:hover) { border-color: var(--accent); }
+.archive .retro-item.secret {
+  --badge: #f5cc4c;
+  --lock: #ffe376;
+  --hover-frame: #c5c7d0;
+  border-color: #8b8c99;
+  box-shadow: 4px 4px #565561;
+}
+[data-theme="light"] .archive .retro-item.secret {
+  --badge: #d39e0a;
+  --lock: #775100;
+  --hover-frame: #525963;
+  border-color: #81838a;
+  box-shadow: 4px 4px #b9bbc1;
+}
+.archive .retro-item.secret:has(a:hover) { border-color: var(--hover-frame); }
+.lock-label {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 5px;
+  margin-left: .9rem;
+  padding: 2px 7px;
+  font-size: .82rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--lock);
+  border: 1px solid var(--badge);
+  background: color-mix(in srgb, var(--badge) 12%, transparent);
+}
 .archive .retro-item-title { color: var(--ink); }
 .archive .retro-item-title:hover, #archive-empty button { color: var(--accent); }
 .retro-list .retro-item + .retro-item { margin-top: 1.4rem; }

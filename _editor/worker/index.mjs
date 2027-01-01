@@ -19,6 +19,17 @@ export class Session extends DurableObject {
     return session?.expires > Date.now() ? session.expires : 0;
   }
 
+  async archiveKey(origin, create = false) {
+    if (!await this.expiresAt()) return null;
+    const name = 'archive:' + origin;
+    let key = await this.ctx.storage.get(name);
+    if (!key && create) {
+      key = crypto.randomUUID();
+      await this.ctx.storage.put(name, key);
+    }
+    return key;
+  }
+
   async clear() {
     await this.ctx.storage.deleteAll();
   }

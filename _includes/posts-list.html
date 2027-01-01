@@ -39,6 +39,20 @@
       </li>
     {% endfor %}
   </ul>
+  <template id="private-card">
+    <li class="retro-item secret">
+      <time></time>
+      <span class="lock-label">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges">
+          <path fill-rule="evenodd" d="M5 1h6v2h2v4h2v8H1V7h2V3h2zm0 6h6V3H5zm2 2v4h2V9z"/>
+        </svg>
+        <span data-i18n data-en="Private" data-ko="비밀글">Private</span>
+      </span>
+      <a class="retro-item-title"></a>
+      <div class="note-tags"></div>
+      {% include post-period.html %}
+    </li>
+  </template>
   <div class="study-empty" id="archive-empty" hidden>
     <svg aria-hidden="true" viewBox="0 0 32 24" width="80" height="60" shape-rendering="crispEdges">
       <path fill="#865897" d="M1 5h11v1h3v1h2V6h3V5h11v16H18v2h-4v-2H1z"/>

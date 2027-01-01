@@ -1,21 +1,7 @@
 ---
 layout: page
 title: Hobby
+stream: hobby
 ---
 
-{% if site.tags.hobby.size > 0 %}
-  {% include tagged-notes.html notes=site.tags.hobby %}
-{% else %}
-  <div class="study-empty">
-    <svg aria-hidden="true" viewBox="0 0 32 24" width="80" height="60" shape-rendering="crispEdges">
-      <path fill="#5c426d" d="M2 6h2V4h6V2h12v2h6v2h2v15h-2v1H4v-1H2z"/>
-      <path fill="#ff94a7" d="M3 7h26v13H3z"/>
-      <path fill="#ffe4bd" d="M3 7h8V5h1V3h8v2h1v2h8v4H3z"/>
-      <path fill="#513858" d="M4 8h4v2H4zm9-1h6v1h2v2h1v6h-1v2h-2v1h-6v-1h-2v-2h-1v-6h1V8h2z"/>
-      <path fill="#7acaff" d="M14 9h4v1h2v6h-2v1h-4v-1h-2v-6h2z"/>
-      <path fill="#394779" d="M14 11h4v4h-4z"/>
-      <path fill="#fff4db" d="M13 10h3v2h-3zm11-2h3v2h-3z"/>
-    </svg>
-    <p data-i18n data-en="No hobby posts yet." data-ko="아직 작성한 취미 글이 없습니다.">No hobby posts yet.</p>
-  </div>
-{% endif %}
+{% include posts-list.html %}

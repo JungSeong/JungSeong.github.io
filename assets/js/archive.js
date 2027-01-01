@@ -6,24 +6,65 @@
   const empty = archive.querySelector('#archive-empty');
   const normalize = text => text.trim().normalize('NFC').toLowerCase();
   const selected = new Set();
-  const counts = new Map();
-  const posts = Array.from(archive.querySelectorAll('.retro-item'), item => {
-    const { en, ko } = item.querySelector('a').dataset;
-    const tags = new Set(Array.from(item.querySelectorAll('[data-tag]'), button => button.dataset.tag));
-    for (const tag of tags) counts.set(tag, (counts.get(tag) || 0) + 1);
-    return { item, titles: [normalize(en), normalize(ko)], tags };
-  });
+  const list = archive.querySelector('.retro-list');
+  let posts;
 
-  all.querySelector('small').textContent = posts.length;
-  for (const [tag, count] of [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.tag = tag;
-    const number = document.createElement('small');
-    number.textContent = count;
-    button.append(tag + ' ', number);
-    filters.append(button);
+  function rebuild() {
+    const counts = new Map();
+    posts = Array.from(list.children, item => {
+      const { en, ko } = item.querySelector('.retro-item-title').dataset;
+      const tags = new Set(Array.from(item.querySelectorAll('[data-tag]'), button => button.dataset.tag));
+      for (const tag of tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+      return { item, titles: [normalize(en), normalize(ko)], tags };
+    });
+    for (const tag of selected) if (!counts.has(tag)) selected.delete(tag);
+    filters.querySelectorAll('[data-tag]').forEach(button => button.remove());
+    all.querySelector('small').textContent = posts.length;
+    for (const [tag, count] of [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.tag = tag;
+      const number = document.createElement('small');
+      number.textContent = count;
+      button.append(tag + ' ', number);
+      filters.append(button);
+    }
+    update();
   }
+
+  function privateCard(post, admin) {
+    const item = archive.querySelector('#private-card').content.firstElementChild.cloneNode(true);
+    item.dataset.privateId = post.id;
+    const time = item.querySelector('time');
+    const date = new Date(post.updated);
+    time.dateTime = date.toISOString();
+    time.textContent = date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).replaceAll('-', '.');
+    const badge = item.querySelector('.lock-label span');
+    badge.textContent = document.documentElement.lang === 'ko' ? badge.dataset.ko : badge.dataset.en;
+    const link = item.querySelector('.retro-item-title');
+    link.href = admin + '/admin/private/?id=' + encodeURIComponent(post.id);
+    link.textContent = link.dataset.en = link.dataset.ko = post.title;
+    for (const tag of post.tags) {
+      if (['study', 'tech', 'hobby'].includes(tag)) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.tag = tag;
+      button.textContent = '#' + tag;
+      item.querySelector('.note-tags').append(button);
+    }
+    if (post.period) item.querySelector('.post-period span').textContent = post.period;
+    else item.querySelector('.post-period').remove();
+    return item;
+  }
+
+  archive.addEventListener('private-posts', ({ detail: { cards, admin } }) => {
+    list.querySelectorAll('[data-private-id]').forEach(item => item.remove());
+    const items = [...list.children, ...cards.map(post => privateCard(post, admin))];
+    const timestamp = item => Date.parse(item.querySelector('time').dateTime);
+    items.sort((a, b) => timestamp(b) - timestamp(a));
+    list.replaceChildren(...items);
+    rebuild();
+  });
 
   function update() {
     const term = normalize(input.value);
@@ -62,5 +103,5 @@
   });
   input.addEventListener('input', update);
   window.addEventListener('languagechange', update);
-  update();
+  rebuild();
 })();
