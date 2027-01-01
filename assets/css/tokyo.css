@@ -17,6 +17,7 @@
 
 :root {
   color-scheme: dark;
+  scrollbar-gutter: stable;
   --ink: #fff3e6;
   --paper: #1c101f;
   --line: #5c4259;
@@ -72,7 +73,15 @@ nav a[aria-current] { color: var(--accent); }
 .tools { gap: 10px; }
 #open-search { border-right: 1px solid var(--line); padding-right: 18px; }
 #open-search img { vertical-align: middle; }
-#language-toggle { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+#language-toggle {
+  /* Reserve the globe, gap and both letters of EN even when the label is 한. */
+  width: calc(30px + 1.5em);
+  color: var(--accent);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 #language-toggle::before, #dark-mode-toggle::before {
   content: "";
   display: inline-block;
@@ -382,6 +391,7 @@ dialog input { width: 100%; border: 1px solid var(--line); padding: 10px; margin
   nav a::before { left: calc(50% - 4px); top: 100%; transform: rotate(-90deg); }
 }
 @media (max-width: 359px) {
+  .brand { font-size: 1.5rem; }
   nav { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; font-size: .85rem; }
   nav a { justify-self: center; }
 }
