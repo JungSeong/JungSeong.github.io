@@ -20,7 +20,7 @@ async function destination(back, session) {
   if (!back) return '/admin/editor/';
   const url = blogUrl(back);
   const marker = new URLSearchParams({ 'blog-login': session.id.toString(), anchor: url.hash.slice(1) });
-  if (/^\/(posts|tech|hobby|study|retrospective)\/(index\.html)?$/.test(url.pathname)) {
+  if (/^\/(posts|tech|study|retrospective)\/(index\.html)?$/.test(url.pathname)) {
     marker.set('blog-archive', await session.archiveKey(url.origin, true));
   }
   url.hash = marker;
@@ -33,7 +33,7 @@ export async function archive(request, env) {
   check(blogs.has(origin), 403);
   check(Number(request.headers.get('Content-Length') || Infinity) < 512, 400);
   const { ref, grant, section } = await request.json().catch(() => null) || {};
-  check(['posts', 'tech', 'hobby'].includes(section));
+  check(['posts', 'tech'].includes(section));
   check(/^[a-f0-9]{64}$/.test(ref) && typeof grant === 'string' && grant, 401);
   let session;
   try {

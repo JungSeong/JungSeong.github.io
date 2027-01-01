@@ -1,0 +1,58 @@
+#game { margin-bottom: .45rem; }
+#workout { margin-bottom: 0; }
+.game-intro { margin-bottom: 1.6rem; font-size: 1.03rem; line-height: 1.65; text-wrap: pretty; }
+#games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.game-card {
+  gap: 0;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.4;
+}
+.game-art { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.game-card .game-art { border-bottom: 1px solid var(--line); }
+.game-info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem 1.05rem;
+}
+.game-name {
+  font-size: clamp(1.04rem, 1.37vw, 1.37rem);
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.game-arrow { color: var(--accent); font-size: 1.3rem; }
+.game-card:hover { color: var(--ink); }
+.game-card:is(:hover, :focus-visible) .game-art { filter: brightness(1.12); }
+@media (prefers-reduced-motion: no-preference) {
+  .game-card { transition: transform .14s steps(2), border-color .15s; }
+  .game-card:is(:hover, :focus-visible) { transform: translateY(-3px); }
+}
+#game-detail { padding: 1.2rem; box-shadow: 5px 5px var(--line); }
+#game-detail form { justify-content: space-between; }
+#game-detail button { font: 1.7rem/1 var(--pixel); color: var(--accent); }
+.game-genre { font: .9rem "Segoe UI", sans-serif; color: var(--copy); border: 1px solid var(--line); padding: .2rem .5rem; }
+#game-detail .game-art { margin-top: 1rem; }
+#game-title {
+  display: block;
+  margin: 1.15rem 0 .9rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#game-detail a { font-size: .97rem; font-weight: 700; }
+@media (max-width: 680px) {
+  .game-intro { font-size: .95rem; }
+  #games { grid-template-columns: 1fr; gap: .95rem; }
+  .game-info { padding: .75rem 1rem; }
+  .game-name { font-size: 1.15rem; }
+}

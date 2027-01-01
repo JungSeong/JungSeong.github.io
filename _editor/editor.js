@@ -157,7 +157,7 @@ function load(note) {
   clearTimeout(timer);
   timer = null;
   privateDirty = false;
-  draft = { id: crypto.randomUUID(), section: section.value, tags: [], images: {}, ...note };
+  draft = { id: crypto.randomUUID(), section: section.value === 'hobby' ? 'posts' : section.value, tags: [], images: {}, ...note };
   publisher?.show(draft.remote, !!draft.private, !!draft.privateDraft);
   draft.tags.forEach(rememberTag);
   section.value = draft.section;
@@ -328,7 +328,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   const post = publisher && params.get('edit');
   const privatePost = publisher && params.get('private');
-  if (['posts', 'tech', 'hobby'].includes(requested)) section.value = requested;
+  if (['posts', 'tech'].includes(requested)) section.value = requested;
   load();
   if (privatePost) publisher.editPrivate(privatePost);
   else if (post) publisher.editPublic(post);

@@ -1,10 +1,10 @@
 ---
 layout: page
 title: Hobby
-stream: hobby
+css:
+  - /assets/css/hobby.css
 ---
 
-{% capture hobby_groups %}
 <section class="work-section" aria-labelledby="game">
   <h2 id="game">
     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges">
@@ -17,8 +17,21 @@ stream: hobby
     </svg>
     <span data-i18n data-en="Game" data-ko="게임">Game</span>
   </h2>
-  <ul class="retro-list project-grid" data-group="game">{% include post-cards.html group="game" %}</ul>
-  <p class="hobby-empty" data-i18n data-en="No game posts yet." data-ko="아직 작성한 게임 글이 없습니다.">No game posts yet.</p>
+  <p class="game-intro" data-i18n
+     data-en="Here are the games I’m playing, have played, or plan to play."
+     data-ko="지금 플레이 중이거나, 예전에 즐겼거나, 앞으로 해 보고 싶은 게임들입니다.">Here are the games I’m playing, have played, or plan to play.</p>
+  <div class="project-grid" id="games">
+    {% for game in site.data.games %}
+      <button type="button" class="project-card game-card" aria-haspopup="dialog" aria-controls="game-detail"
+              data-genre="{{ game.genre | escape }}" data-url="{{ game.url | escape }}">
+        <img class="game-art" src="{{ game.image | prepend: '/assets/games/' | relative_url }}" width="160" height="64" alt="">
+        <span class="game-info">
+          <span class="game-name">{{ game.title | escape }}</span>
+          <span class="game-arrow" aria-hidden="true">→</span>
+        </span>
+      </button>
+    {% endfor %}
+  </div>
 </section>
 
 <section class="work-section" aria-labelledby="workout">
@@ -32,8 +45,46 @@ stream: hobby
     </svg>
     <span data-i18n data-en="Workout" data-ko="운동">Workout</span>
   </h2>
-  <ul class="retro-list project-grid" data-group="workout">{% include post-cards.html group="workout" %}</ul>
-  <p class="hobby-empty" data-i18n data-en="No workout posts yet." data-ko="아직 작성한 운동 글이 없습니다.">No workout posts yet.</p>
 </section>
-{% endcapture %}
-{% include posts-list.html groups=hobby_groups %}
+
+<dialog id="game-detail" aria-labelledby="game-title">
+  <form method="dialog">
+    <span class="game-genre"></span>
+    <button aria-label="Close" data-aria-label-en="Close" data-aria-label-ko="닫기">×</button>
+  </form>
+  <img class="game-art" width="160" height="64" alt="">
+  <h2 id="game-title"></h2>
+  <a target="_blank" rel="noopener noreferrer"></a>
+</dialog>
+<script>
+  const gameDetail = document.getElementById('game-detail');
+  const gameResults = document.querySelector('.results');
+  for (const card of document.querySelectorAll('.game-card')) {
+    const title = card.querySelector('.game-name').textContent;
+    const result = document.createElement('a');
+    result.href = '#game';
+    result.textContent = result.dataset.en = result.dataset.ko = title;
+    result.onclick = event => {
+      event.preventDefault();
+      result.closest('dialog').close();
+      card.focus();
+      card.click();
+    };
+    gameResults.insertBefore(result, gameResults.querySelector('p'));
+    card.onclick = () => {
+      gameDetail.querySelector('.game-genre').textContent = card.dataset.genre;
+      gameDetail.querySelector('img').src = card.querySelector('img').src;
+      gameDetail.querySelector('h2').textContent = title;
+      const link = gameDetail.querySelector('a');
+      link.href = card.dataset.url;
+      const site = document.documentElement.lang === 'ko' ? '공식 사이트' : 'Official site';
+      link.textContent = (link.hostname === 'store.steampowered.com' ? 'Steam' : site) + ' ↗';
+      gameDetail.showModal();
+    };
+  }
+  gameDetail.addEventListener('click', event => {
+    const box = gameDetail.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) gameDetail.close();
+  });
+</script>

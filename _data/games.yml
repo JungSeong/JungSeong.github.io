@@ -1,0 +1,49 @@
+- title: "Silver Palace"
+  genre: Detective RPG
+  image: silver-palace.png
+  url: https://silverpalace.elementagames.com/en-us/
+
+- title: "Honkai: Star Rail"
+  genre: Turn-based RPG
+  image: honkai-star-rail.png
+  url: https://hsr.hoyoverse.com/en-us/
+
+- title: "Blue Archive"
+  genre: Tactical RPG
+  image: blue-archive.png
+  url: https://bluearchive.nexon.com/Home/
+
+- title: "Overwatch"
+  genre: Team shooter
+  image: overwatch.png
+  url: https://overwatch.blizzard.com/en-us/
+
+- title: "Minecraft"
+  genre: Sandbox
+  image: minecraft.png
+  url: https://www.minecraft.net/en-us/about-minecraft
+
+- title: "Touhou Koumakyou ~ the Embodiment of Scarlet Devil"
+  genre: Bullet hell
+  image: touhou-koumakyou.png
+  url: https://www16.big.or.jp/~zun/html/game.html
+
+- title: "SANABI"
+  genre: Action platformer
+  image: sanabi.png
+  url: https://store.steampowered.com/app/1562700/SANABI/
+
+- title: "PUKEY GODDESS SHOT TRICK"
+  genre: Drinking game
+  image: pukey-goddess-shot-trick.png
+  url: https://store.steampowered.com/app/4150720/PUKEY_GODDESS_SHOT_TRICK/
+
+- title: "INARI: The Seven Daughters"
+  genre: Action platformer
+  image: inari.png
+  url: https://store.steampowered.com/app/3910680/INARI_The_Seven_Daughters/
+
+- title: "Minecraft Dungeons II"
+  genre: Action RPG
+  image: minecraft-dungeons-ii.png
+  url: https://www.minecraft.net/en-us/about-dungeons-ii
