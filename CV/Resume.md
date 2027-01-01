@@ -49,12 +49,9 @@ Ulsan National Institute of Science and Technology (UNIST) | Ulsan, South Korea
 
 ## Technical Skills
 
-- **Programming and Tools** — C++, Python, PyTorch, Docker, Git, Ubuntu, DDS, shared memory
-- **Robotics** — ROS 2 (Jazzy, Kilted), Isaac Sim, Gazebo, FK/IK, bimanual manipulation
-- **Perception** — OpenCV, PCL, camera calibration, camera-LiDAR fusion, multi-object tracking
-- **Computer Vision** — YOLO, 3D pose estimation, triangulation, RANSAC, VideoMAE, cross-attention
-- **Robot Learning** — Vision-language-action models, imitation learning, CONE-DA
-- **Edge AI** — NVIDIA Jetson Orin, MOBILINT NPU
+- **Hardware** — NAU Humanoid, UR5e, myCobot 280, Pinky
+- **AI** — Vision, Reinforcement Learning
+- **Software** — Python, C++, LaTeX, PyTorch, CMake, Ubuntu, ROS, Gazebo, Isaac Sim, OpenCV, Git, PCL
 
 ## Education
 
