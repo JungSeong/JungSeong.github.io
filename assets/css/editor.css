@@ -23,6 +23,13 @@
 .private-option:has(:checked) { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); }
 .selected-option:has(:checked) { border-color: var(--selected-edge); background: var(--selected-bg); color: var(--selected-ink); }
 .private-option:has(:disabled) { cursor: default; }
+#post-settings { max-width: 492px; box-shadow: 5px 5px var(--line); }
+#settings-heading { margin: 0 0 12px; font-size: 1.45rem; }
+#settings-title { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--panel); margin-bottom: 20px; font-weight: 600; }
+#settings-hint { color: var(--copy); margin-top: 1rem; }
+#post-settings .draft-actions { justify-content: flex-end; margin-top: 1.5rem; }
+#settings-apply { background: var(--accent); color: var(--paper); font-weight: 600; }
+#release-hint, #hide-hint { color: var(--accent); }
 #publisher button:disabled { opacity: .5; cursor: default; }
 #publisher #publish { background: var(--done); color: var(--paper); font-weight: 600; }
 #publisher #remove-post { color: var(--accent); }

@@ -4,6 +4,7 @@ export const repo = 'JungSeong/JungSeong.github.io';
 const branch = 'master';
 const filenamePattern = /^\d{4}-\d{2}-\d{2}-[\p{L}\p{N}][\p{L}\p{N}._-]*\.md$/u;
 const limits = { title: 240, period: 100, source: 600000 };
+const privateLimit = 6 * 1024 * 1024;
 
 export function check(ok, status = 400, message = 'Invalid post data') {
   if (!ok) throw Response.json({ error: message }, { status });
@@ -83,7 +84,34 @@ async function readPost(api, name, ref) {
   return { name, sha: file.sha, content: new TextDecoder().decode(bytes) };
 }
 
-export async function posts(api, method, name, body) {
+// Only move editor-generated files referenced by the committed post in its own folder.
+async function moveImages(api, head, name, note, tree) {
+  const prefix = '/assets/posts/' + name.slice(0, -3) + '/';
+  if (!note.source.includes(prefix)) return;
+  const original = await readPost(api, name, head);
+  const refs = new Map();
+  let bytes = 0;
+  for (const [, url] of note.source.matchAll(/!\[[^\]\n]*\]\((\/assets\/posts\/[^)\n]+)\)/g)) {
+    if (refs.has(url) || !url.startsWith(prefix) || !original.content.includes('](' + url + ')')) continue;
+    const match = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.(png|jpeg|webp|gif)$/.exec(url.slice(prefix.length));
+    if (!match) continue;
+    const path = url.slice(1);
+    let file = await api('/contents/' + encodeURI(path) + '?ref=' + head);
+    check(file.type === 'file', 422, 'Cannot import this attachment');
+    bytes += file.size;
+    check(bytes * 4 / 3 <= privateLimit, 413, 'Private post exceeds 6 MiB');
+    if (file.encoding === 'none') file = await api('/git/blobs/' + file.sha);
+    check(file.encoding === 'base64' && file.content, 422, 'Cannot read attachment');
+    const ref = 'image-' + crypto.randomUUID().slice(0, 8);
+    note.images[ref] = 'data:image/' + match[1] + ';base64,' + file.content.replace(/\s/g, '');
+    refs.set(url, ref);
+    tree.push({ path, mode: '100644', type: 'blob', sha: null });
+  }
+  note.source = note.source.replace(/(!\[[^\]\n]*\]\()([^)]+)\)/g,
+    (full, start, url) => refs.has(url) ? start + refs.get(url) + ')' : full);
+}
+
+export async function posts(api, method, name, body, privateStore) {
   if (name) check(filenamePattern.test(name) && name.length <= 220, 400, 'Invalid post filename');
   if (method === 'GET' && name) return readPost(api, name, branch);
   const head = (await api('/git/ref/heads/' + branch)).object.sha;
@@ -104,6 +132,15 @@ export async function posts(api, method, name, body) {
   const path = '_posts/' + name;
   const tree = [];
   let post;
+  let remote;
+  if (privateStore) {
+    const { title, period, section, tags, selected, source, images } = body.note;
+    const note = { title, period, section, tags, selected, source, images: { ...images }, originalName: name, private: true };
+    await moveImages(api, head, name, note, tree);
+    check(new TextEncoder().encode(JSON.stringify(note)).length <= privateLimit, 413, 'Private post exceeds 6 MiB');
+    remote = await privateStore.run('POST', null, { note });
+    check(remote?.id && remote.version, 502, 'Private copy failed. Public post unchanged.');
+  }
   if (!remove) {
     let metadata = {};
     if (!create) {
@@ -119,12 +156,18 @@ export async function posts(api, method, name, body) {
     }
   }
   tree.push({ path, mode: '100644', type: 'blob', sha: post?.sha ?? null });
-  const next = await api('/git/trees', 'POST', { base_tree: base.tree.sha, tree });
-  const action = remove ? 'delete' : create ? 'publish' : 'update';
-  const commit = await api('/git/commits', 'POST', {
-    message: 'docs(blog): ' + action + ' ' + name, tree: next.sha, parents: [head]
-  });
-  // One fast-forward publishes the Markdown and all images together.
-  await api('/git/refs/heads/' + branch, 'PATCH', { sha: commit.sha, force: false });
-  return { commit: commit.sha, post };
+  try {
+    const next = await api('/git/trees', 'POST', { base_tree: base.tree.sha, tree });
+    const action = remove ? 'delete' : create ? 'publish' : 'update';
+    const commit = await api('/git/commits', 'POST', {
+      message: 'docs(blog): ' + action + ' ' + name, tree: next.sha, parents: [head]
+    });
+    // One fast-forward publishes the Markdown and all images together.
+    await api('/git/refs/heads/' + branch, 'PATCH', { sha: commit.sha, force: false });
+    return { commit: commit.sha, post, remote };
+  } catch (error) {
+    if (!remote) throw error;
+    throw Response.json({ error: 'Private copy saved. Public removal unconfirmed. Check both copies before retrying.', remote },
+      { status: error instanceof Response ? error.status : 502 });
+  }
 }

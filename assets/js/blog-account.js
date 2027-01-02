@@ -86,6 +86,7 @@
       const edit = document.createElement('a');
       edit.className = 'post-edit';
       edit.href = admin + '/admin/editor/?' + (privateId ? 'private=' : 'edit=') + encodeURIComponent(privateId || post);
+      if (archive?.querySelector('#selected-filter')) edit.hash = 'settings';
       edit.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M11 1h2v1h1v1h1v2h-2V4h-1V3h-1zM9 3l4 4-7 7H2v-4zm-5 8v1h1l1-1-1-1z" fill-rule="evenodd"/></svg>';
       const button = document.createElement('button');
       button.type = 'button';

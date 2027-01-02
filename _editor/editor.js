@@ -85,13 +85,13 @@ async function save() {
   }
 }
 
-async function removeLocalDraft() {
-  await del(draft.id, store);
-  drafts.querySelector('[value="' + draft.id + '"]')?.remove();
+async function removeLocalDraft(id = draft.id) {
+  await del(id, store);
+  drafts.querySelector('[value="' + id + '"]')?.remove();
 }
 
 async function savePrivateDraft() {
-  if (savingPrivate || document.querySelector('.composer').inert) return;
+  if (savingPrivate || document.querySelector('.composer').inert || byId('post-settings').open) return;
   const { title, period, tags, selected, source, section, images, pending, remote, privateDraft } = snapshot();
   if (!title && !source && !period && !pending && !tags.length && !privateDraft) return;
   const current = revision;
@@ -99,7 +99,7 @@ async function savePrivateDraft() {
   byId('save').disabled = byId('publish').disabled = byId('remove-post').disabled = byId('private-post').disabled = true;
   status.textContent = localize('Saving…', '저장 중…');
   try {
-    const note = { private: true, title, period, tags, selected, source, section, images, pending, remote };
+    const note = { private: true, title, period, tags, selected, source, section, images, pending, remote, originalName: draft.originalName };
     const path = '/api/private-drafts' + (privateDraft ? '/' + privateDraft.id : '');
     draft.privateDraft = await publisher.api(path, privateDraft ? 'PUT' : 'POST', { note, version: privateDraft?.version });
     if (!privateDraft && !remote) await removeLocalDraft();
@@ -112,7 +112,7 @@ async function savePrivateDraft() {
   } finally {
     savingPrivate = false;
     byId('save').disabled = byId('publish').disabled = byId('remove-post').disabled = false;
-    byId('private-post').disabled = !!(draft.remote || draft.privateDraft);
+    byId('private-post').disabled = false;
   }
 }
 
@@ -161,7 +161,7 @@ function load(note) {
   timer = null;
   privateDirty = false;
   draft = { id: crypto.randomUUID(), section: section.value === 'hobby' ? 'posts' : section.value, tags: [], images: {}, ...note };
-  publisher?.show(draft.remote, !!draft.private, !!draft.privateDraft);
+  publisher?.show(draft.remote, !!draft.private);
   draft.tags.forEach(rememberTag);
   section.value = draft.section;
   selected.checked = !!draft.selected;
@@ -261,7 +261,9 @@ byId('source').addEventListener('paste', event => {
 }, true);
 
 for (const input of [section, title, period, tagInput]) input.oninput = changed;
-selected.onchange = changed;
+selected.onchange = () => {
+  if (!selected.closest('dialog')) changed();
+};
 title.onkeydown = event => {
   if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();
@@ -336,8 +338,8 @@ async function start() {
   const privatePost = publisher && params.get('private');
   if (['posts', 'tech'].includes(requested)) section.value = requested;
   load();
-  if (privatePost) publisher.editPrivate(privatePost);
-  else if (post) publisher.editPublic(post);
+  if (privatePost) publisher.editPrivate(privatePost, requested === 'settings');
+  else if (post) publisher.editPublic(post, requested === 'settings');
   try {
     const notes = (await values(store)).sort((a, b) => a.updated - b.updated);
     for (const note of notes) {
@@ -351,12 +353,17 @@ async function start() {
   }
 }
 if (byId('publisher')) {
-  publisher = setupPublishing({ snapshot, save, commitTags, load, localize, privateSaved });
+  publisher = setupPublishing({ snapshot, save, commitTags, load, localize, privateSaved, removeLocalDraft });
   publisher.api('/api/private-drafts').then(notes => {
     for (const note of notes.reverse()) addOption({ ...note, private: true });
   }).catch(error => { status.textContent = error.message; });
   setInterval(() => { if (privateDirty) savePrivateDraft(); }, 120000);
   byId('private-post').onchange = event => {
+    // Keep the original storage mode until a visibility change is confirmed.
+    if (draft.remote || draft.privateDraft) {
+      publisher.visibilityChanged();
+      return;
+    }
     if (!event.target.checked && privateDirty && !confirm(localize(
       'Switch to a regular draft? It will be saved in this browser.',
       '일반 초안으로 바꿀까요? 이 브라우저에 자동 저장됩니다.'))) {
