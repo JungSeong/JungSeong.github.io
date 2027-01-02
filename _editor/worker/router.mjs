@@ -41,7 +41,7 @@ async function route(request, env, send) {
     const { commit, status } = await api('/pages/builds/latest');
     return Response.json({ commit, status });
   }
-  const match = path.match(/^\/api\/(posts|private-posts|private-drafts)(?:\/([^/]+))?$/);
+  const match = path.match(/^\/api\/(posts|private-posts|private-drafts|publish-private|make-private)(?:\/([^/]+))?$/);
   check(match && ['GET', 'POST', 'PUT', 'DELETE'].includes(method), 404, 'Not found');
   const isPrivate = match[1] !== 'posts';
   const draft = match[1] === 'private-drafts';
@@ -56,6 +56,36 @@ async function route(request, env, send) {
   } catch (error) {
     if (error instanceof Response) throw error;
     check(false, 400);
+  }
+  if (match[1] === 'make-private') {
+    check(method === 'POST' && name && body?.confirmPrivate === true && body.note?.private === true);
+    validate(body.note);
+    return Response.json(await posts(api, 'DELETE', name, body, env.PRIVATE_POSTS.getByName('owner')));
+  }
+  if (match[1] === 'publish-private') {
+    check(method === 'POST' && name && body?.confirmPublic === true && !body.note?.private);
+    const { remote, privateDraft } = body;
+    check(remote || privateDraft);
+    const originals = [];
+    for (const [store, ref] of [['owner', remote], ['drafts', privateDraft]]) {
+      if (!ref) continue;
+      check(/^[a-f0-9-]{36}$/.test(ref.id) && typeof ref.version === 'string');
+      const storage = env.PRIVATE_POSTS.getByName(store);
+      const saved = await storage.run('GET', ref.id);
+      check(saved && saved.version === ref.version, 409, 'Private content changed. Reopen it before publishing.');
+      if (store === 'drafts') check(saved.note.remote?.id === remote?.id, 409, 'Draft belongs to a different post.');
+      originals.push({ storage, ref });
+    }
+    const result = await posts(api, 'POST', name, { note: body.note });
+    // A GitHub commit cannot be rolled back by a failed private-store cleanup.
+    for (const { storage, ref } of originals) {
+      try {
+        if (!await storage.run('DELETE', ref.id, { version: ref.version })) result.cleanupPending = true;
+      } catch {
+        result.cleanupPending = true;
+      }
+    }
+    return Response.json(result);
   }
   if (isPrivate) {
     if (name) check(/^[a-f0-9-]{36}$/.test(name), 400, 'Invalid private post ID');

@@ -46,7 +46,8 @@ function fixture(files = [post]) {
     const endpoint = url.slice(prefix.length);
     const data = options.body && JSON.parse(options.body);
     calls.push({ endpoint, method: options.method, data });
-    if (endpoint.startsWith('/contents/_posts/')) return ok({ type: 'file', sha: 'old', encoding: 'base64', content: Buffer.from(content).toString('base64') });
+    if (endpoint.startsWith('/contents/_posts/')) return ok({ type: 'file', sha: 'old', encoding: 'base64', content: Buffer.from(config.content || content).toString('base64') });
+    if (endpoint.startsWith('/contents/assets/posts/')) return ok({ type: 'file', size: config.imageSize || 8, encoding: 'base64', content: 'iVBORw0KGgo=' });
     switch (endpoint) {
       case '/git/ref/heads/master': return ok({ object: { sha: 'head' } });
       case '/git/commits/head': return ok({ tree: { sha: 'root' } });
@@ -244,6 +245,133 @@ test('private posts require an owner session, survive logout and never reach Git
   assert.equal((await f.request(url)).status, 404);
   assert.deepEqual(await (await f.request(list)).json(), []);
   assert.equal(f.calls.length, 0);
+});
+
+const releasePath = '/api/publish-private/2027-01-02-public.md';
+const hidePath = '/api/make-private/' + encodeURIComponent(filename);
+const hideBody = { confirmPrivate: true, sha: 'old', note: { ...note, section: 'posts', private: true, selected: true, images: {} } };
+
+test('making a post private requires confirmation, owner, origin and a matching revision', async t => {
+  const f = privateFixture(t);
+  assert.equal((await f.request(hidePath, 'POST', hideBody)).status, 401);
+  await f.login();
+  assert.equal((await f.request(hidePath, 'POST', hideBody, 'https://other.example')).status, 403);
+  for (const [change, code] of [[{ confirmPrivate: false }, 400], [{ note }, 400], [{ sha: 'stale' }, 409]]) {
+    assert.equal((await f.request(hidePath, 'POST', { ...hideBody, ...change })).status, code);
+  }
+  assert.deepEqual(await (await f.request('/api/private-posts')).json(), []);
+  assert(!f.calls.some(c => c.method !== 'GET'));
+});
+
+test('private conversion saves edits and owned images before taking down the public post', async t => {
+  const f = privateFixture(t);
+  await f.login();
+  const image = 'assets/posts/2026-12-31-로봇/928cc091-1025-4bde-a12f-a780f84ddaf1.png';
+  const markdown = '![](/' + image + ')';
+  f.config.content = content + markdown;
+  const source = 'Private edits ' + markdown + markdown + '![](/assets/posts/other/shared.png)';
+  const response = await f.request(hidePath, 'POST', { ...hideBody, note: { ...hideBody.note, source } });
+  assert.equal(response.status, 200);
+  const { remote, commit } = await response.json();
+  assert.equal(commit, 'new');
+  const { note: saved } = await (await f.request('/api/private-posts/' + remote.id)).json();
+  assert.equal(saved.selected, true);
+  assert.equal(saved.private, true);
+  assert.equal(saved.originalName, filename);
+  assert.deepEqual(Object.values(saved.images), ['data:image/png;base64,iVBORw0KGgo=']);
+  assert.match(saved.source, /^Private edits !\[\]\(image-[a-f0-9]{8}\)/);
+  assert(saved.source.endsWith('![](/assets/posts/other/shared.png)'));
+  assert(!JSON.stringify(f.calls).includes('Private edits'));
+  const tree = f.calls.find(c => c.endpoint === '/git/trees').data.tree;
+  assert.deepEqual(tree.map(entry => entry.path).sort(), ['_posts/' + filename, image]);
+  assert(tree.every(entry => entry.sha === null));
+});
+
+test('oversized public attachments abort the conversion before either store changes', async t => {
+  const f = privateFixture(t);
+  await f.login();
+  const source = '![](/assets/posts/2026-12-31-로봇/928cc091-1025-4bde-a12f-a780f84ddaf1.png)';
+  f.config.content = content + source;
+  f.config.imageSize = 5_000_000;
+  const result = await f.request(hidePath, 'POST', { ...hideBody, note: { ...hideBody.note, source } });
+  assert.equal(result.status, 413);
+  assert.deepEqual(await (await f.request('/api/private-posts')).json(), []);
+  assert(!f.calls.some(c => c.method !== 'GET'));
+});
+
+test('storage failure keeps the public post and GitHub conflict preserves the private copy', async t => {
+  const f = privateFixture(t);
+  await f.login();
+  const storage = f.env.PRIVATE_POSTS.getByName('owner');
+  const run = storage.run;
+  storage.run = () => { throw new Error('storage unavailable'); };
+  assert.equal((await f.request(hidePath, 'POST', hideBody)).status, 502);
+  assert(!f.calls.some(c => c.method !== 'GET'));
+  storage.run = run;
+  f.config.conflict = true;
+  const result = await f.request(hidePath, 'POST', hideBody);
+  assert.equal(result.status, 409);
+  assert.match((await result.json()).error, /private copy/i);
+  assert.equal((await (await f.request('/api/private-posts')).json()).length, 1);
+});
+
+test('publishing a selected private post requires confirmation and current versions, then moves referenced images', async t => {
+  const f = privateFixture(t);
+  assert.equal((await f.request(releasePath, 'POST', {})).status, 401);
+  await f.login();
+  const saved = { ...note, section: 'posts', selected: true, private: true };
+  const remote = await (await f.request('/api/private-posts', 'POST', { note: saved })).json();
+  const privateDraft = await (await f.request('/api/private-drafts', 'POST', { note: { ...saved, remote } })).json();
+  const original = '/api/private-posts/' + remote.id;
+  const draft = '/api/private-drafts/' + privateDraft.id;
+  const cards = await f.env.PRIVATE_POSTS.getByName('owner').run('LIST', 'posts');
+  assert.equal(cards[0].selected, true);
+  assert.equal(cards[0].source, undefined);
+  const body = { remote, privateDraft, confirmPublic: true, note: {
+    ...note, section: 'posts', selected: true, source: '![photo](image-deadbeef)',
+    images: { 'image-deadbeef': 'data:image/png;base64,iVBORw0KGgo=', 'image-00000000': 'unused' }
+  } };
+  for (const [change, status] of [[{ confirmPublic: false }, 400], [{ note: saved }, 400],
+    [{ remote: { ...remote, version: 'stale' } }, 409], [{ privateDraft: { ...privateDraft, version: 'stale' } }, 409]]) {
+    assert.equal((await f.request(releasePath, 'POST', { ...body, ...change })).status, status);
+  }
+  assert.equal(f.calls.length, 0);
+  f.config.conflict = true;
+  assert.equal((await f.request(releasePath, 'POST', body)).status, 409);
+  for (const url of [original, draft]) assert.equal((await f.request(url)).status, 200);
+  f.config.conflict = false;
+  const response = await f.request(releasePath, 'POST', body);
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.match(result.post.content, /selected: true/);
+  assert.match(result.post.content, /assets\/posts\/2027-01-02-public\//);
+  assert.doesNotMatch(result.post.content, /private|version|base64|unused/);
+  assert.equal(f.calls.find(c => c.endpoint === '/git/trees').data.tree.length, 2);
+  for (const url of [original, draft]) assert.equal((await f.request(url)).status, 404);
+  assert.equal((await f.request(releasePath, 'POST', body)).status, 409);
+});
+
+test('a private draft without a saved post can become a public post', async t => {
+  const f = privateFixture(t);
+  await f.login();
+  const privateDraft = await (await f.request('/api/private-drafts', 'POST', { note: { ...note, private: true } })).json();
+  const result = await f.request(releasePath, 'POST', { note, privateDraft, confirmPublic: true });
+  assert.equal(result.status, 200);
+  assert.equal((await f.request('/api/private-drafts/' + privateDraft.id)).status, 404);
+});
+
+test('a cleanup conflict after publication reports the remaining copy without retrying GitHub', async t => {
+  const f = privateFixture(t);
+  await f.login();
+  const remote = await (await f.request('/api/private-posts', 'POST', { note: { ...note, private: true } })).json();
+  const storage = f.env.PRIVATE_POSTS.getByName('owner');
+  const run = storage.run.bind(storage);
+  storage.run = (method, ...args) => method === 'DELETE' ? null : run(method, ...args);
+  const response = await f.request(releasePath, 'POST', { note, remote, confirmPublic: true });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).cleanupPending, true);
+  assert.equal(f.calls.filter(call => call.method === 'PATCH').length, 1);
+  assert.equal((await f.request('/api/private-posts/' + remote.id)).status, 200);
 });
 
 test('anonymous users cannot access private editor or API', async () => {
