@@ -357,21 +357,21 @@ h2 img { width: 1.15em; height: 1.15em; }
   font: 1.7rem/1 var(--pixel);
   margin: 18px 0 12px;
 }
-.tech-stack .hardware + h3 { color: #c6a4ff; }
-[data-theme="light"] .tech-stack .hardware + h3 { color: #724ca4; }
+.tech-stack .robots + h3 { color: #c6a4ff; }
+[data-theme="light"] .tech-stack .robots + h3 { color: #724ca4; }
 .tech-stack .ai + h3 { color: #74e2cc; }
 [data-theme="light"] .tech-stack .ai + h3 { color: #13766b; }
 .tech-stack h3::before { content: ""; order: 1; flex: 1; height: 2px; background: var(--line); }
 .tech-stack h3::after { content: ""; order: 2; width: 6px; height: 6px; background: currentColor; }
 .tech-stack ul { display: grid; gap: 10px 9px; padding: 0; margin: 0; list-style: none; }
-.tech-stack .hardware { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tech-stack .robots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tech-stack .ai { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tech-stack .software { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .tech-stack li img { width: 100%; aspect-ratio: 108 / 81; }
-.tech-stack .hardware img { aspect-ratio: 167 / 111; }
+.tech-stack .robots img { aspect-ratio: 167 / 111; }
 .tech-stack .ai img { aspect-ratio: 342 / 81; }
 @container (max-width: 510px) {
-  .tech-stack .hardware { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tech-stack .robots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tech-stack .ai { grid-template-columns: 1fr; }
   .tech-stack .software { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
