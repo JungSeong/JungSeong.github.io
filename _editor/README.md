@@ -52,6 +52,13 @@ npm run build --prefix _editor
 4. Worker의 `/admin/`에서 로그인하고 발행된 글 목록이 뜨는지 확인한다. 허용 계정은 `worker/auth.mjs`의 GitHub 사용자 ID 59960293이다. 세션은 최대 한 시간이며 로그아웃 시 서버에서 삭제한다.
 5. 루트 `_config.yml`의 `admin_url`에 Worker의 HTTPS 주소를 끝 슬래시 없이 넣고 블로그를 배포한다. 관리자 UI를 수정한 경우에는 `npm run admin:deploy`로 Worker도 다시 배포한다.
 
+## Algorithm 통계
+
+- Worker가 매일 한국 시간 오전 6시(UTC 21시)에 두 소스를 조회한다. 각 소스의 마지막 성공 결과는 별도 Durable Object인 `AlgorithmStats`에 보관한다. `GET /api/algorithm`은 공개 통계만 반환한다.
+- LeetCode는 `JungSeong/Algorithm`의 루트와 `LeetCode/TOP100/`에 있는 풀이 파일을 문제 번호별로 한 번씩 센다. 난이도는 `stats.json`과 문제 README에서 읽는다. 히트맵은 재제출을 포함하는 LeetHub 커밋 수다. `_data/leetcode.json`은 첫 집계 및 오프라인 표시용이다.
+- BaekJoon 카드에는 [solved.ac API v4](https://backstage.solved.ac/developer/docs)의 프로필 전체 통계와 날짜별 풀이 수를 쓴다. [앱 등록](https://backstage.solved.ac/developer/apps) 후 `_editor`에서 `npx wrangler secret put SOLVED_CLIENT_ID`와 `npx wrangler secret put SOLVED_CLIENT_SECRET`으로 키를 등록한다. 키는 Jekyll 파일과 Git 저장소에 넣지 않는다.
+- 로컬 Jekyll 페이지도 운영 통계 API를 읽는다. Worker만 따로 검증할 때는 `_editor`에서 `npx wrangler dev --local --test-scheduled --env-file <저장소 밖의 키 파일>`을 실행한다. `http://127.0.0.1:8787/cdn-cgi/handler/scheduled`로 갱신한 뒤 `http://127.0.0.1:8787/api/algorithm`에서 결과를 확인한다.
+
 ## 비밀글
 
 로그인한 관리자 편집기에서 **새 글 → 비밀글**을 선택한 뒤 작성한다. **임시 저장**이나 Ctrl+S를 누르면 제목 또는 본문만 있어도 저장된다. 편집기를 열어 둔 동안 2분마다 변경 사항을 자동으로 임시 저장한다. **임시 저장 목록**에서 🔒 표시가 붙은 초안을 다시 연다. **비밀글 저장**을 눌러야 완성본에 반영된다.

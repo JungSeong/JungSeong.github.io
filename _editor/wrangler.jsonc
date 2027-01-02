@@ -5,15 +5,18 @@
   "compatibility_flags": ["fetch_redirect_error"],
   "workers_dev": true,
   "preview_urls": false,
+  "triggers": { "crons": ["0 21 * * *"] },
   "assets": { "directory": ".admin", "binding": "ASSETS", "run_worker_first": true },
   "durable_objects": {
     "bindings": [
       { "name": "SESSIONS", "class_name": "Session" },
-      { "name": "PRIVATE_POSTS", "class_name": "PrivatePosts" }
+      { "name": "PRIVATE_POSTS", "class_name": "PrivatePosts" },
+      { "name": "ALGORITHM_STATS", "class_name": "AlgorithmStats" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Session"] },
-    { "tag": "v2", "new_sqlite_classes": ["PrivatePosts"] }
+    { "tag": "v2", "new_sqlite_classes": ["PrivatePosts"] },
+    { "tag": "v3", "new_sqlite_classes": ["AlgorithmStats"] }
   ]
 }

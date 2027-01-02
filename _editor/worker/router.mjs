@@ -1,11 +1,13 @@
 import { check, github, posts, validate } from './github.mjs';
 import { archive, currentSession, login, logout, redirect, status, blogUrl } from './auth.mjs';
 import { confirmation } from './confirmation.mjs';
+import { publicStats } from './algorithm.mjs';
 
 async function route(request, env, send) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+  if (path === '/api/algorithm' && method === 'GET') return publicStats(env);
   const cookies = Object.fromEntries((request.headers.get('Cookie') || '').split(/;\s*/).map(pair => pair.split('=')));
   if (path.startsWith('/assets/') && !path.startsWith('/assets/posts/')) return env.ASSETS.fetch(request);
   if (path === '/favicon.ico' || path === '/admin/' || path === '/admin') return env.ASSETS.fetch(request);

@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handle } from './router.mjs';
+import { refreshStats, readStats } from './algorithm.mjs';
 import { privatePosts, schema } from './private.mjs';
 
 // The browser holds only a random session identifier, never a GitHub token.
@@ -51,4 +52,17 @@ export class PrivatePosts extends DurableObject {
   }
 }
 
-export default { fetch: (request, env) => handle(request, env) };
+export class AlgorithmStats extends DurableObject {
+  refresh(now) {
+    return refreshStats(this.ctx.storage, this.env, fetch, now);
+  }
+
+  read() {
+    return readStats(this.ctx.storage, this.env);
+  }
+}
+
+export default {
+  fetch: (request, env) => handle(request, env),
+  scheduled: (event, env) => env.ALGORITHM_STATS.getByName('daily').refresh(event.scheduledTime)
+};
