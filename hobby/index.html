@@ -18,19 +18,29 @@ css:
     <span data-i18n data-en="Game" data-ko="게임">Game</span>
   </h2>
   <p class="hobby-intro" data-i18n
-     data-en="Here are the games I’m playing, have played, or plan to play."
-     data-ko="지금 플레이 중이거나, 예전에 즐겼거나, 앞으로 해 보고 싶은 게임들입니다.">Here are the games I’m playing, have played, or plan to play.</p>
-  <div class="project-grid" id="games">
-    {% for game in site.data.games %}
-      <button type="button" class="project-card game-card" aria-haspopup="dialog" aria-controls="game-detail"
-              data-genre="{{ game.genre | escape }}" data-url="{{ game.url | escape }}">
-        <img class="game-art" src="{{ game.image | prepend: '/assets/games/' | relative_url }}" width="160" height="64" alt="">
-        <span class="game-info">
-          <span class="game-name">{{ game.title | escape }}</span>
-          <span class="game-arrow" aria-hidden="true">→</span>
-        </span>
-      </button>
-    {% endfor %}
+     data-en="These are games that I’ve played, currently playing, or plan to play."
+     data-ko="예전에 즐겼거나, 현재 하고 있거나, 앞으로 해 보고 싶은 게임들입니다.">Here are the games I’m playing, have played, or plan to play.</p>
+  <div class="project-grid hobby-grid" id="games">
+    {% include hobby-cards.html group="games" %}
+  </div>
+</section>
+
+<section class="work-section" aria-labelledby="subculture">
+  <h2 id="subculture">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges">
+      <path fill="#ba648d" d="M7 1h2v1h2V1h2v1h1v3h1V4h2v1h2v2h-1v1h1v2h-1v1h-2v1h-1v1h1v2h1v2h-3v2h-2v-1h-1v-2H9v2H8v1H6v-2H3v-2h1v-2h1v-1H4v-1H2v-1H1V8h1V7H1V5h2V4h2v1h1V2h1z"/>
+      <path fill="#ffbed8" d="M7 2h2v1h2V2h2v4h2V5h2v1h1v1h-1v1h1v2h-3v1h-2v1h1v1h1v2h1v1h-3v2h-1v-1h-1v-2H9v2H8v1H7v-2H4v-1h1v-2h1v-1h1v-1H5v-1H2V8h1V7H2V6h1V5h2v1h2z"/>
+      <path fill="#ffeaf3" d="M7 2h2v1H8v2H7zM11 2h2v1h-2zM3 5h2v1H3zM2 6h1v1H2zM15 5h2v1h-2zM5 13h1v2H5z"/>
+      <path fill="#f278a5" d="M8 7h1v1h2V7h1v2h2v1h-2v1h1v1h-2v-1H9v1H7v-1h1v-1H6V9h2z"/>
+      <path fill="#ffe593" d="M9 9h2v2H9z"/>
+    </svg>
+    <span data-i18n data-en="SubCulture" data-ko="서브컬처">SubCulture</span>
+  </h2>
+  <p class="hobby-intro" data-i18n
+     data-en="I am huge fan of subculture, actually, it's culture !"
+     data-ko="저는 서브컬처를 좋아하는 평범한 오타쿠 1인입니다">Here are some subculture works that interest me.</p>
+  <div class="project-grid hobby-grid">
+    {% include hobby-cards.html group="subculture" %}
   </div>
 </section>
 
@@ -47,13 +57,13 @@ css:
   </h2>
   <p class="hobby-intro" data-i18n
      data-en="- 5 years of calisthenics and weight training"
-     data-ko="- 맨몸 운동과 웨이트 트레이닝 5년">- 5 years of calisthenics and weight training</p>
+     data-ko="- 맨몸 운동과 웨이트 트레이닝 총 5년 구력을 가지고 있습니다">- 5 years of calisthenics and weight training</p>
   <article class="project-card race-card">
     <img src="{{ '/assets/workout/k-run-2026.webp' | relative_url }}" width="1200" height="1600" loading="lazy"
          alt="K-RUN Challenge 10 km finisher’s medal" data-alt-en="K-RUN Challenge 10 km finisher’s medal"
          data-alt-ko="K-RUN Challenge 10km 완주 메달">
     <div class="card-face">
-      <span class="project-status status-done" data-i18n data-en="10 km Finisher" data-ko="10km 완주">10 km Finisher</span>
+      <span class="project-status status-done" data-i18n data-en="Done" data-ko="완주">10km</span>
       <h3>K-RUN Challenge</h3>
       {% include post-period.html period="2026.10.25" %}
     </div>
@@ -75,7 +85,7 @@ css:
   for (const card of document.querySelectorAll('.game-card')) {
     const title = card.querySelector('.game-name').textContent;
     const result = document.createElement('a');
-    result.href = '#game';
+    result.href = '#' + card.closest('section').getAttribute('aria-labelledby');
     result.textContent = result.dataset.en = result.dataset.ko = title;
     result.onclick = event => {
       event.preventDefault();
