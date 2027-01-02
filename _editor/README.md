@@ -3,7 +3,8 @@
 저장소 루트에서 `bundle exec jekyll serve`를 실행한 뒤 [Posts](http://localhost:4000/posts/) 또는 [Tech](http://localhost:4000/tech/)의 **글쓰기**를 선택한다. 개발용 편집기는 로컬 초안만 다룬다. 공개 사이트에서 발행하려면 상단 **Sign In / 로그인**으로 관리자 서버에 접속한다.
 
 - 일상, 근황, 대회 후기는 Posts에 작성한다. 기술 노트와 논문 리뷰는 Tech에서 **기술 노트 서식**을 사용할 수 있다.
-- Hobby의 Game 카드는 `_data/games.yml` 순서대로 표시한다. 그림은 `assets/games/`에 넣는다. 기존 Hobby 글과 초안은 편집기에서 열 수 있다.
+- Hobby의 Game 카드는 `_data/games.yml`, SubCulture 카드는 `_data/subculture.yml`에 작성한 순서대로 표시한다. 각 항목에 `title`, `genre`, `image`(파일명), `url`을 적고 그림은 각각 `assets/games/`, `assets/subculture/`에 넣는다.
+- Hobby의 섹션 순서, 한영 소개 문구, Workout 카드는 `hobby/index.html`에서 수정한다. 운동 사진은 `assets/workout/`에 넣는다. 기존 Hobby 글과 초안은 편집기에서 열 수 있다.
 - 태그는 Enter 또는 쉼표로 추가한다. 목록에서 선택한 태그를 모두 포함하며 한영 제목 중 하나가 검색어와 일치하는 글을 보여준다.
 - **체크리스트**를 누르면 현재 줄이나 선택한 여러 줄이 할 일 목록으로 바뀐다. 미리보기의 체크박스를 누르면 원문의 `- [ ] 할 일`과 `- [x] 완료` 상태가 바뀐다. 공개 글에서는 읽기 전용으로 표시된다.
 - **임시 저장** 또는 Ctrl+S(macOS에서는 ⌘S)로 저장하고 **임시 저장 목록**에서 다시 연다. 일반 초안은 입력을 멈춘 뒤 0.5초 후에 브라우저의 IndexedDB에 자동 저장된다. localhost와 127.0.0.1은 별도 저장 공간을 쓰므로 같은 주소로 접속한다.

@@ -1,0 +1,11 @@
+{% capture image_dir %}/assets/{{ include.group }}/{% endcapture %}
+{% for card in site.data[include.group] %}
+  <button type="button" class="project-card game-card" aria-haspopup="dialog" aria-controls="game-detail"
+          data-genre="{{ card.genre | escape }}" data-url="{{ card.url | escape }}">
+    <img class="game-art" src="{{ card.image | prepend: image_dir | relative_url | escape }}" width="160" height="64" alt="">
+    <span class="game-info">
+      <span class="game-name">{{ card.title | escape }}</span>
+      <span class="game-arrow" aria-hidden="true">→</span>
+    </span>
+  </button>
+{% endfor %}
