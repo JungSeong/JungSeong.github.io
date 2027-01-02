@@ -1,0 +1,10 @@
+<svg class="commit school" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges">
+  <path fill="#5d4258" d="M1 9h5V7h2V5h2V3h4v2h2v2h2v2h5v13H1z"/>
+  <path fill="#f3b46c" d="M2 11h20v10H2z"/>
+  <path fill="#ffe5a8" d="M8 10h2V8h4v2h2v11H8z"/>
+  <path fill="#ea5962" d="M1 9h5V8h2V6h2V4h4v2h2v2h2v1h5v2h-7v-1h-2V8h-4v2H8v1H1z"/>
+  <path fill="#375270" d="M3 12h3v3H3zm15 0h3v3h-3zM3 17h3v3H3zm15 0h3v3h-3zM10 16h4v5h-4zM10 10h4v4h-4z"/>
+  <path fill="#9ee3ef" d="M3 12h2v2H3zm15 0h2v2h-2zM3 17h2v2H3zm15 0h2v2h-2z"/>
+  <path fill="#fff" d="M11 11h1v1h1v1h-2z"/>
+  <image href="{{ '/assets/tokyo/school.gif' | relative_url }}" width="24" height="24" display="none" style="image-rendering: pixelated"/>
+</svg>
