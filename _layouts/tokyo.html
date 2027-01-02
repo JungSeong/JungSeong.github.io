@@ -6,7 +6,11 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ '/' | relative_url }}">
-      <img src="{{ '/assets/tokyo/kasane-teto.svg' | relative_url }}" width="44" height="36" alt="">
+      <svg class="brand-icon" aria-hidden="true" width="44" height="36" viewBox="0 0 44 36" shape-rendering="crispEdges" fill="#fff4a8">
+        <image href="{{ '/assets/tokyo/kasane-teto.svg' | relative_url }}" width="44" height="36"/>
+        <path opacity="0" d="M16 19h1v2h2v1h-2v2h-1v-2h-2v-1h2zM18 24h1v1h-1z"/>
+        <path opacity="0" d="M26 19h1v2h2v1h-2v2h-1v-2h-2v-1h2zM28 24h1v1h-1z"/>
+      </svg>
       {{ site.title }}
     </a>
     <nav aria-label="Main">

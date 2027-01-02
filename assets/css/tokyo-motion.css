@@ -160,6 +160,9 @@
   }
   .steam::after { left: 12px; animation-delay: -1.8s; }
 
+  .brand-icon { animation: brand-bounce 3s infinite; }
+  .brand-icon path { animation: eye-sparkle 3s steps(3) infinite; }
+  .brand-icon path + path { animation-delay: .12s; }
   .cv .fold { transform-box: fill-box; transform-origin: center; }
   #language-toggle:is(:hover, :focus-visible, :active)::before { animation: orbit 1.2s steps(8) infinite; }
   [data-theme="dark"] #dark-mode-toggle:is(:hover, :focus-visible, :active)::before {
@@ -210,6 +213,15 @@
   .life li:hover .wave.far { animation-delay: .4s; }
 }
 
+@keyframes eye-sparkle {
+  0%, 18%, 32%, 100% { opacity: 0; }
+  9%, 11%, 25% { opacity: 1; }
+}
+@keyframes brand-bounce {
+  0%, 18%, 32%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
+  9% { transform: translateY(-5px); animation-timing-function: ease-in; }
+  25% { transform: translateY(-3px); animation-timing-function: ease-in; }
+}
 @keyframes dusk {
   0%, 100% { opacity: 0; }
   38% { opacity: 1; }

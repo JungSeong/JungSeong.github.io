@@ -379,7 +379,7 @@ dialog input { width: 100%; border: 1px solid var(--line); padding: 10px; margin
   .topbar { position: static; flex-wrap: wrap; height: auto; padding: 10px 4vw 14px; gap: 10px; }
   nav { order: 3; width: 100%; justify-content: space-between; font-size: clamp(.75rem, 3.15vw, 1rem); gap: 4px; }
   .brand { font-size: 1.75rem; gap: 8px; }
-  .brand img { width: 30px; height: auto; }
+  .brand-icon { width: 30px; height: auto; }
   #open-search { padding-right: 6px; }
   .workspace { display: block; }
   .lab { position: relative; top: 0; height: min(108vw, 520px); --x: 50%; --y: 66%; }
@@ -417,5 +417,5 @@ dialog input { width: 100%; border: 1px solid var(--line); padding: 10px; margin
 @media (max-width: 359px) {
   .topbar { padding-inline: 2.5vw; }
   .brand { font-size: 1.3rem; }
-  .brand img { width: 24px; }
+  .brand-icon { width: 24px; }
 }
