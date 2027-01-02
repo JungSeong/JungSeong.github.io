@@ -46,7 +46,8 @@
     const tags = [...document.querySelectorAll('.tag-filters [data-tag][aria-pressed="true"]')];
     sessionStorage.setItem('blog-return', JSON.stringify({
       post, url: location.href, y: scrollY, query: document.querySelector('#title-search')?.value,
-      tags: tags.map(button => button.dataset.tag)
+      tags: tags.map(button => button.dataset.tag),
+      selected: !!document.querySelector('#selected-filter[aria-pressed="true"]')
     }));
   }
 
@@ -173,6 +174,7 @@
     if (input) {
       input.value = saved.query || '';
       input.dispatchEvent(new Event('input'));
+      if (saved.selected) document.querySelector('#selected-filter')?.click();
       for (const tag of document.querySelectorAll('.tag-filters [data-tag]')) {
         if (saved.tags.includes(tag.dataset.tag)) tag.click();
       }

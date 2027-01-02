@@ -12,6 +12,7 @@ const localize = (en, ko) => document.documentElement.lang === 'ko' ? ko : en;
 const section = byId('section');
 const title = byId('title');
 const period = byId('period');
+const selected = byId('selected-post');
 const tagInput = byId('tag-input');
 const drafts = byId('drafts');
 const status = byId('save-status');
@@ -38,11 +39,13 @@ function changed() {
   clearTimeout(timer);
   timer = privateDirty ? null : setTimeout(save, 500);
   byId('template').hidden = section.value !== 'tech';
+  selected.parentElement.hidden = section.value !== 'posts';
   preview();
 }
 
 function snapshot() {
   return { ...draft, title: title.value.trim(), period: period.value.trim(), section: section.value,
+    selected: section.value === 'posts' && selected.checked,
     source: editor.state.doc.toString(), pending: tagInput.value, updated: Date.now() };
 }
 
@@ -89,14 +92,14 @@ async function removeLocalDraft() {
 
 async function savePrivateDraft() {
   if (savingPrivate || document.querySelector('.composer').inert) return;
-  const { title, period, tags, source, section, images, pending, remote, privateDraft } = snapshot();
+  const { title, period, tags, selected, source, section, images, pending, remote, privateDraft } = snapshot();
   if (!title && !source && !period && !pending && !tags.length && !privateDraft) return;
   const current = revision;
   savingPrivate = true;
   byId('save').disabled = byId('publish').disabled = byId('remove-post').disabled = byId('private-post').disabled = true;
   status.textContent = localize('Saving…', '저장 중…');
   try {
-    const note = { private: true, title, period, tags, source, section, images, pending, remote };
+    const note = { private: true, title, period, tags, selected, source, section, images, pending, remote };
     const path = '/api/private-drafts' + (privateDraft ? '/' + privateDraft.id : '');
     draft.privateDraft = await publisher.api(path, privateDraft ? 'PUT' : 'POST', { note, version: privateDraft?.version });
     if (!privateDraft && !remote) await removeLocalDraft();
@@ -161,6 +164,8 @@ function load(note) {
   publisher?.show(draft.remote, !!draft.private, !!draft.privateDraft);
   draft.tags.forEach(rememberTag);
   section.value = draft.section;
+  selected.checked = !!draft.selected;
+  selected.parentElement.hidden = section.value !== 'posts';
   drafts.value = draft.privateDraft ? 'private:' + draft.privateDraft.id : note?.id || '';
   title.value = draft.title || draft.korean || '';
   period.value = draft.period || '';
@@ -256,6 +261,7 @@ byId('source').addEventListener('paste', event => {
 }, true);
 
 for (const input of [section, title, period, tagInput]) input.oninput = changed;
+selected.onchange = changed;
 title.onkeydown = event => {
   if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();

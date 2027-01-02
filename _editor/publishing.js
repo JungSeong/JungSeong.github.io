@@ -130,9 +130,9 @@ export function setupPublishing({ snapshot, save, commitTags, load, localize, pr
       status.textContent = localize('Enter a title and body.', '제목과 본문을 입력하세요.');
       return;
     }
-    const { title, period, section, tags, source, images } = note;
+    const { title, period, section, tags, selected, source, images } = note;
     const used = Object.fromEntries(Object.entries(images).filter(([ref]) => source.includes('](' + ref + ')')));
-    const data = { title, period, section, tags, source, images: used };
+    const data = { title, period, section, tags, selected, source, images: used };
     const method = deleting ? 'DELETE' : note.remote ? 'PUT' : 'POST';
     if (note.private) {
       if (deleting && !confirm(localize('Delete this private post and its images?', '비밀글과 첨부 이미지를 삭제할까요?'))) return;

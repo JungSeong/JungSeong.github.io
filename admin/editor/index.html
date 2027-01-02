@@ -9,6 +9,12 @@ css:
 ---
 
 {% if jekyll.environment == 'development' or jekyll.environment == 'admin' %}
+{% capture selected_option %}
+  <label class="selected-option">
+    <input type="checkbox" id="selected-post" autocomplete="off">
+    {% include selected-star.html %}
+  </label>
+{% endcapture %}
 <section class="composer page-content" aria-label="Markdown editor">
   {% if jekyll.environment == 'admin' %}
     <section id="publisher" aria-label="GitHub">
@@ -19,13 +25,16 @@ css:
         </select>
         <button id="load-post" data-i18n data-en="Edit" data-ko="편집" disabled>Edit</button>
         <a id="read-private" data-i18n data-en="Read" data-ko="글 보기" hidden>Read</a>
-        <label class="private-option">
-          <input type="checkbox" id="private-post" autocomplete="off">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" d="M5 1h6v2h2v4h2v8H1V7h2V3h2zm0 6h6V3H5zm2 2v4h2V9z"/>
-          </svg>
-          <span data-i18n data-en="Private" data-ko="비밀글">Private</span>
-        </label>
+        <div id="post-options">
+          <label class="private-option">
+            <input type="checkbox" id="private-post" autocomplete="off">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5 1h6v2h2v4h2v8H1V7h2V3h2zm0 6h6V3H5zm2 2v4h2V9z"/>
+            </svg>
+            <span data-i18n data-en="Private" data-ko="비밀글">Private</span>
+          </label>
+          {{ selected_option }}
+        </div>
         <button id="publish" data-i18n data-en="Publish" data-ko="발행">Publish</button>
         <button id="remove-post" data-i18n data-en="Delete" data-ko="삭제" hidden>Delete</button>
       </div>
@@ -44,6 +53,7 @@ css:
       <button id="open" data-i18n data-en="Open .md" data-ko=".md 열기">Open .md</button>
       <input id="local-file" type="file" accept=".md,.markdown,text/markdown" hidden>
       <button id="save" data-i18n data-en="Save draft" data-ko="임시 저장">Save draft</button>
+      {% unless jekyll.environment == 'admin' %}{{ selected_option }}{% endunless %}
       <button id="download" data-i18n data-en="Download .md" data-ko=".md 다운로드">Download .md</button>
     </div>
   </header>
