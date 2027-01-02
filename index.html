@@ -3,6 +3,7 @@ layout: tokyo
 title: Seongwon Jang
 title_ko: 장성원
 subtitle: Physical AI & Robotics SW Engineer
+discord: jungseong2
 share-img: /assets/tokyo/midnight-lab.webp
 ---
 
@@ -17,6 +18,11 @@ share-img: /assets/tokyo/midnight-lab.webp
     <a class="email" href="mailto:{{ social.email }}" title="{{ social.email }}">
       <img alt="" src="{{ '/assets/tokyo/email.svg' | relative_url }}">Email
     </a>
+    <button class="discord" type="button" aria-label="Copy Discord ID {{ page.discord }}"
+            data-aria-label-en="Copy Discord ID {{ page.discord }}" data-aria-label-ko="Discord ID {{ page.discord }} 복사">
+      <img alt="" src="{{ '/assets/tokyo/discord.svg' | relative_url }}">Discord
+      <span class="discord-id" aria-hidden="true">{{ page.discord }}</span>
+    </button>
     <a class="github" href="https://github.com/{{ social.github }}" target="_blank" rel="noopener">
       <img alt="" src="{{ '/assets/tokyo/github.svg' | relative_url }}">GitHub
     </a>
@@ -27,7 +33,31 @@ share-img: /assets/tokyo/midnight-lab.webp
       <img alt="" src="{{ '/assets/tokyo/kaggle.svg' | relative_url }}">Kaggle
     </a>
   </div>
+  <span class="copy-status" role="status"></span>
 </section>
+
+<script>
+  const discord = document.querySelector('.discord');
+  const discordId = discord.querySelector('.discord-id').textContent;
+  const copyStatus = document.querySelector('.copy-status');
+  let copyTimeout;
+  discord.addEventListener('click', async () => {
+    const korean = document.documentElement.lang === 'ko';
+    try {
+      await navigator.clipboard.writeText(discordId);
+    } catch {
+      window.prompt(korean ? 'Discord ID를 복사하세요' : 'Copy Discord ID', discordId);
+      return;
+    }
+    copyStatus.textContent = korean ? 'Discord ID 복사 완료' : 'Discord ID copied';
+    discord.classList.add('copied');
+    clearTimeout(copyTimeout);
+    copyTimeout = setTimeout(() => {
+      discord.classList.remove('copied');
+      copyStatus.textContent = '';
+    }, 2000);
+  });
+</script>
 
 <section class="bio" aria-label="About me" data-aria-label-en="About me" data-aria-label-ko="자기소개">
   <p data-lang-panel="en">
@@ -79,8 +109,8 @@ share-img: /assets/tokyo/midnight-lab.webp
   <h3 data-i18n data-en="Research Interests" data-ko="연구 관심 분야">Research Interests</h3>
   <ul>
     <li>Cross-Embodiment</li>
+    <li>Embodiment Spatial & Episodic Memory</li>
     <li>Real2Sim2Real</li>
-    <li>PEFT, Quantization</li>
   </ul>
 </section>
 
