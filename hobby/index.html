@@ -39,7 +39,7 @@ css:
   <p class="hobby-intro" data-i18n
      data-en="I am huge fan of subculture, actually, it's culture !"
      data-ko="저는 서브컬처를 좋아하는 평범한 오타쿠 1인입니다">Here are some subculture works that interest me.</p>
-  <div class="project-grid hobby-grid">
+  <div class="project-grid hobby-grid figure-grid">
     {% include hobby-cards.html group="subculture" %}
   </div>
 </section>
@@ -96,11 +96,13 @@ css:
     gameResults.insertBefore(result, gameResults.querySelector('p'));
     card.onclick = () => {
       gameDetail.querySelector('.game-genre').textContent = card.dataset.genre;
-      gameDetail.querySelector('img').src = card.querySelector('img').src;
+      const image = card.querySelector('img');
+      gameDetail.querySelector('img').replaceWith(image.cloneNode());
       gameDetail.querySelector('h2').textContent = title;
       const link = gameDetail.querySelector('a');
-      link.href = card.dataset.url;
-      const site = document.documentElement.lang === 'ko' ? '공식 사이트' : 'Official site';
+      link.href = card.dataset.url || image.src;
+      const korean = document.documentElement.lang === 'ko';
+      const site = card.dataset.url ? (korean ? '공식 사이트' : 'Official site') : (korean ? '원본 사진 보기' : 'View full photo');
       link.textContent = (link.hostname === 'store.steampowered.com' ? 'Steam' : site) + ' ↗';
       gameDetail.showModal();
     };

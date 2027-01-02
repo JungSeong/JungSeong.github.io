@@ -2,7 +2,9 @@
 {% for card in site.data[include.group] %}
   <button type="button" class="project-card game-card" aria-haspopup="dialog" aria-controls="game-detail"
           data-genre="{{ card.genre | escape }}" data-url="{{ card.url | escape }}">
-    <img class="game-art" src="{{ card.image | prepend: image_dir | relative_url | escape }}" width="160" height="64" alt="">
+    <img src="{{ card.image | prepend: image_dir | relative_url | escape }}" alt=""
+         {% if include.group == 'subculture' %}class="game-art figure-photo" width="3000" height="4000" loading="lazy"
+         {% else %}class="game-art" width="160" height="64"{% endif %}>
     <span class="game-info">
       <span class="game-name">{{ card.title | escape }}</span>
       <span class="game-arrow" aria-hidden="true">→</span>
