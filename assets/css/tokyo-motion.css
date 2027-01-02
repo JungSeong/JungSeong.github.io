@@ -200,6 +200,10 @@
   .life li:hover .charge { animation: flow 1.6s steps(36) infinite; }
   .life li:hover .truck-body { animation: suspension .8s steps(2) infinite; }
   .life li:hover .structure { animation: shake 1.2s steps(2) infinite; }
+  .life li:hover .school image { display: inline; }
+  @media (hover: none) {
+    .life .school image { display: inline; }
+  }
   .life li:hover .gloss { animation: polish 2s steps(16) infinite; }
   .life li:hover .medal { animation: shine 1.6s steps(6) infinite; }
   .life li:hover :is(.star, .spark) { animation: sparkle 1.6s steps(5) infinite; }
