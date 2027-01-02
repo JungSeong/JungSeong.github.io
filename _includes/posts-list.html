@@ -10,6 +10,9 @@
   <div class="tag-filters" role="group" aria-label="Tags">
     <strong data-i18n data-en="Tags" data-ko="태그">Tags</strong>
     <button type="button" aria-pressed="true" id="all-tags"><span data-i18n data-en="All" data-ko="전체">All</span> <small></small></button>
+    {% if page.stream == 'posts' %}
+      <button type="button" aria-pressed="false" id="selected-filter">{% include selected-star.html %}</button>
+    {% endif %}
   </div>
   <div class="archive-meta">
     <span role="status" id="result-count"></span>
@@ -20,8 +23,11 @@
       {% capture section %}{% include post-section.html post=post %}{% endcapture %}
       {% assign section = section | strip %}
       {% unless section == page.stream %}{% continue %}{% endunless %}
-      <li class="retro-item" data-post-file="{{ post.path | split: '/' | last | escape }}">
+      <li class="retro-item{% if section == 'posts' and post.selected == true %} selected{% endif %}" data-post-file="{{ post.path | split: '/' | last | escape }}">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+        {% if section == 'posts' and post.selected == true %}
+          <span class="selected-label">{% include selected-star.html %}</span>
+        {% endif %}
         <a class="retro-item-title" href="{{ post.url | relative_url }}" data-i18n
           data-en="{{ post.title | escape }}" data-ko="{{ post.title_ko | default: post.title | escape }}">{{ post.title | escape }}</a>
         <div class="note-tags">
@@ -48,6 +54,9 @@
         </svg>
         <span data-i18n data-en="Private" data-ko="비밀글">Private</span>
       </span>
+      {% if page.stream == 'posts' %}
+        <span class="selected-label">{% include selected-star.html %}</span>
+      {% endif %}
       <a class="retro-item-title"></a>
       <div class="note-tags"></div>
       {% include post-period.html %}

@@ -6,9 +6,22 @@
 #publisher strong { margin-right: auto; }
 #publisher :is(p, div[role=status]) { font-size: .9rem; margin-top: .5rem; }
 #publisher select { width: min(21rem, 100%); }
-.private-option { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
-#private-post { min-height: 0; width: 1rem; height: 1rem; accent-color: var(--accent); margin: 0; }
-.private-option:has(:checked), #private-hint { color: var(--accent); }
+#post-options { display: flex; flex-wrap: wrap; gap: .6rem; }
+.private-option, .selected-option {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .65rem;
+  color: var(--copy);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.selected-option[hidden], #post-options[hidden] { display: none; }
+#private-post, #selected-post { min-height: 0; width: 1rem; height: 1rem; accent-color: var(--star); margin: 0; }
+#private-post { accent-color: #f5cc4c; }
+.private-option svg, #private-hint { color: var(--gold); }
+.private-option:has(:checked) { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+.selected-option:has(:checked) { border-color: var(--selected-edge); background: var(--selected-bg); color: var(--selected-ink); }
 .private-option:has(:disabled) { cursor: default; }
 #publisher button:disabled { opacity: .5; cursor: default; }
 #publisher #publish { background: var(--done); color: var(--paper); font-weight: 600; }

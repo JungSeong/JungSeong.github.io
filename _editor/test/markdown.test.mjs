@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { render } from '../markdown.js';
+import { readNote, render } from '../markdown.js';
+
+test('SELECTED is a boolean independent of regular tags', () => {
+  const note = readNote('---\nselected: true\ntags: [daily]\n---\nBody', 'post.md', 'posts');
+  assert.equal(note.selected, true);
+  assert.deepEqual(note.tags, ['daily']);
+  assert.equal(note.extra.selected, undefined);
+  assert.equal(readNote('---\ntags: [SELECTED]\n---\nExample', 'post.md', 'posts').selected, false);
+});
 
 test('checklists keep source line numbers, nested items and inline formatting', () => {
   const source = 'Intro\n\n- [ ] 할 일\n- [x] **완료**\n  - [X] Nested';

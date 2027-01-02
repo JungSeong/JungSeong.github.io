@@ -54,7 +54,7 @@ export function readNote(text, filename, section) {
   const front = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const header = front.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
   const metadata = header ? parse(header[1]) || {} : {};
-  const { title, title_ko, period, tags = [], section: saved, ...extra } = metadata;
+  const { title, title_ko, period, tags = [], section: saved, selected, ...extra } = metadata;
   const labels = Array.isArray(tags) ? tags.map(String) : String(tags).split(/\s+/);
   const legacy = labels.some(t => t === 'study' || t === 'tech') ? 'tech' : labels.includes('hobby') ? 'hobby' : 'posts';
   const images = {};
@@ -69,6 +69,7 @@ export function readNote(text, filename, section) {
     title: title || filename.replace(/^\d{4}-\d\d-\d\d-/, '').replace(/\.md$/i, ''),
     korean: title_ko || '',
     period: period || '',
+    selected: selected === true,
     tags: labels,
     section: ['posts', 'tech', 'hobby'].includes(saved) ? saved : header ? legacy : section,
     source, images,
@@ -87,6 +88,7 @@ export function downloadNote(draft) {
   const metadata = { layout: 'post', ...draft.extra, section: draft.section, title: draft.title };
   if (draft.korean) metadata.title_ko = draft.korean;
   if (draft.period) metadata.period = draft.period;
+  if (draft.section === 'posts' && draft.selected) metadata.selected = true;
   if (/\$[^$]+\$/.test(draft.source)) metadata.math = true;
   metadata.tags = draft.section === 'hobby' ? [...new Set(['hobby', ...draft.tags])] : draft.tags;
   const content = '---\n' + stringify(metadata) + '---\n\n' + embedImages(draft);

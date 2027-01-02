@@ -9,7 +9,7 @@ const filename = '2026-12-31-로봇.md';
 const path = '/api/posts/' + encodeURIComponent(filename);
 const note = { section: 'tech', title: '로봇 Test', period: '2026', tags: ['C++'], source: '## Body' };
 const post = { mode: '100644', type: 'blob', path: filename, sha: 'old' };
-const content = '---\nlayout: post\ntitle: test\ntitle_ko: 기존 제목\ncustom: keep\n---\n\nExisting';
+const content = '---\nlayout: post\ntitle: test\ntitle_ko: 기존 제목\ncustom: keep\nselected: true\n---\n\nExisting';
 const ok = value => Response.json(value);
 
 function fixture(files = [post]) {
@@ -171,7 +171,7 @@ test('archive grants only reveal selected metadata for this session and origin',
   assert.equal(result.headers.get('Cache-Control'), 'private, no-store');
   assert.equal(result.headers.get('Access-Control-Allow-Origin'), blog);
   const cards = await result.json();
-  assert.deepEqual(cards, [{ id, updated: cards[0].updated, title: note.title, period: note.period, tags: note.tags }]);
+  assert.deepEqual(cards, [{ id, updated: cards[0].updated, title: note.title, period: note.period, tags: note.tags, selected: false }]);
   const confirm = '/admin/confirm/' + back + '&private=' + id;
   const page = await (await f.request(confirm)).text();
   assert(page.includes(note.title) && page.includes(version) && page.includes('/api/private-posts/'));
@@ -288,6 +288,16 @@ test('first post and image share one fast-forward commit', async () => {
   assert.equal(tree.tree[1].path, '_posts/' + filename);
   assert.equal(f.calls.filter(c => c.endpoint === '/git/commits').length, 1);
   assert.deepEqual(f.calls.at(-1).data, { sha: 'new', force: false });
+});
+test('public Posts can remove SELECTED without changing regular tags', async () => {
+  const f = fixture();
+  await f.login();
+  const edit = selected => f.request(path, 'PUT', { sha: 'old', note: { ...note, section: 'posts', selected } });
+  assert.equal((await edit('false')).status, 400);
+  const result = await (await edit(false)).json();
+  assert.doesNotMatch(result.post.content, /selected:/);
+  assert.match(result.post.content, /C\+\+/);
+  assert.match(result.post.content, /custom: keep/);
 });
 test('edit preserves trusted metadata and ignores client-supplied paths', async () => {
   const f = fixture();

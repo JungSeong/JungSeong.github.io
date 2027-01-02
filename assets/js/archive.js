@@ -3,6 +3,8 @@
   const input = archive.querySelector('#title-search');
   const filters = archive.querySelector('.tag-filters');
   const all = filters.querySelector('#all-tags');
+  const star = filters.querySelector('#selected-filter');
+  let starredOnly = false;
   const empty = archive.querySelector('#archive-empty');
   const normalize = text => text.trim().normalize('NFC').toLowerCase();
   const selected = new Set();
@@ -35,6 +37,8 @@
   function privateCard(post, admin) {
     const item = archive.querySelector('#private-card').content.firstElementChild.cloneNode(true);
     item.dataset.privateId = post.id;
+    if (star && post.selected) item.classList.add('selected');
+    else item.querySelector('.selected-label')?.remove();
     const time = item.querySelector('time');
     const date = new Date(post.updated);
     time.dateTime = date.toISOString();
@@ -71,10 +75,12 @@
     const korean = document.documentElement.lang === 'ko';
     let total = 0;
     for (const { item, titles, tags } of posts) {
-      item.hidden = !titles.some(title => title.includes(term)) || ![...selected].every(tag => tags.has(tag));
+      item.hidden = (starredOnly && !item.classList.contains('selected')) ||
+        !titles.some(title => title.includes(term)) || ![...selected].every(tag => tags.has(tag));
       if (!item.hidden) total++;
     }
-    all.setAttribute('aria-pressed', String(!selected.size));
+    all.setAttribute('aria-pressed', String(!selected.size && !starredOnly));
+    star?.setAttribute('aria-pressed', String(starredOnly));
     for (const button of archive.querySelectorAll('[data-tag]')) {
       button.setAttribute('aria-pressed', String(selected.has(button.dataset.tag)));
     }
@@ -90,7 +96,10 @@
     const button = event.target.closest('button');
     if (!button || button.matches('.post-delete')) return;
     const tag = button.dataset.tag;
-    if (!tag) {
+    if (button === star) {
+      starredOnly = !starredOnly;
+    } else if (!tag) {
+      starredOnly = false;
       selected.clear();
       if (button !== all) {
         input.value = '';

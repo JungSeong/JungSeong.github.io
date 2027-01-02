@@ -7,9 +7,9 @@ export const schema = `CREATE TABLE IF NOT EXISTS posts (
 export function privatePosts(sql, method, id, body) {
   if (method === 'LIST') {
     const rows = sql.exec(`SELECT id, title, updated, json_extract(note, '$.tags') AS tags,
-      json_extract(note, '$.period') AS period FROM posts
+      json_extract(note, '$.period') AS period, json_extract(note, '$.selected') AS selected FROM posts
       WHERE json_extract(note, '$.section') = ? ORDER BY updated DESC`, id).toArray();
-    return rows.map(row => ({ ...row, tags: JSON.parse(row.tags) }));
+    return rows.map(row => ({ ...row, selected: row.selected === 1, tags: JSON.parse(row.tags) }));
   }
   if (method === 'GET') {
     if (!id) return sql.exec(`SELECT id, title, updated, json_extract(note, '$.section') AS section

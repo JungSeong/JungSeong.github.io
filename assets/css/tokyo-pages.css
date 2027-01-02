@@ -2,11 +2,26 @@
   --panel: color-mix(in srgb, var(--accent) 5%, var(--paper));
   --done: #80dfb7;
   --gold: #ffd26f;
+  --star: #ff9a42;
+  --selected-ink: #ffb260;
+  --selected-bg: #432218;
+  --selected-edge: #f18a39;
+  --selected-shadow: #9c4924;
+  --selected-badge: #7f3a1f;
   color: var(--copy);
   line-height: 1.7;
   padding-bottom: 2rem;
 }
-[data-theme="light"] .page-content { --done: #16745a; --gold: #92600b; }
+[data-theme="light"] .page-content {
+  --done: #16745a;
+  --gold: #92600b;
+  --star: #eb6909;
+  --selected-ink: #943700;
+  --selected-bg: #ffe3bf;
+  --selected-edge: #e8721a;
+  --selected-shadow: #edb47b;
+  --selected-badge: #ffd09b;
+}
 .journal:has(.page-content) { min-width: 0; }
 .page-heading {
   margin-bottom: 1.75rem;
@@ -154,6 +169,34 @@
 .post-period svg { flex: none; }
 .retro-item .post-period { margin-top: 1rem; }
 .archive .retro-item:has(a:hover) { border-color: var(--accent); }
+.archive .retro-item.selected:not(.secret) {
+  background: var(--selected-bg);
+  border-color: var(--selected-edge);
+  box-shadow: 4px 4px var(--selected-shadow);
+}
+.selected-label, #selected-filter, .selected-option {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 5px;
+  color: var(--selected-ink);
+  border: 1px solid var(--selected-edge);
+}
+:is(.selected-label, #selected-filter, .selected-option) svg { color: var(--star); }
+.selected-label, #selected-filter[aria-pressed=true] { background: var(--selected-badge); color: var(--selected-ink); }
+.selected-label {
+  margin-left: .6rem;
+  padding: 3px 8px;
+  font: bold 13px/16px "Segoe UI", sans-serif;
+  letter-spacing: .6px;
+}
+@media (max-width: 540px) {
+  .archive .retro-item :is(.lock-label, .selected-label) { margin-left: .25rem; font-size: 11px; padding: 3px 5px; }
+  .archive .retro-item time { font-size: 13px; }
+  .archive .retro-item:has(.post-actions) { padding-right: 1rem; }
+  .archive .retro-item:has(.post-actions) time { display: block; min-height: 2rem; }
+  .archive .retro-item:has(.post-actions) time + span { margin-left: 0; }
+}
 .archive .retro-item.secret {
   --badge: #f5cc4c;
   --lock: #ffe376;

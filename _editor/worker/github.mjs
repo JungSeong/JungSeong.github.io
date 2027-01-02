@@ -36,6 +36,7 @@ function toBase64(value) {
 
 export function validate(note, draft = false) {
   check(note && ['posts', 'tech', 'hobby'].includes(note.section));
+  check(note.selected === undefined || typeof note.selected === 'boolean');
   for (const [key, length] of Object.entries(limits)) {
     check(typeof note[key] === 'string' && note[key].length <= length);
   }
@@ -64,6 +65,8 @@ function prepare(note, filename, existing) {
     return prefix + '/' + images.get(id).path + ')';
   });
   const metadata = { ...existing, layout: 'post', section: note.section, title: note.title, tags: note.tags };
+  if (note.section === 'posts' && note.selected) metadata.selected = true;
+  else delete metadata.selected;
   if (note.section === 'hobby') metadata.tags = [...new Set(['hobby', ...note.tags])];
   if (note.period) metadata.period = note.period;
   else delete metadata.period;
