@@ -181,22 +181,39 @@ h1:lang(ko) {
   color: var(--accent);
 }
 .profiles { display: flex; align-items: center; }
-.profiles a {
+.profiles > * {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 42px;
   font-size: clamp(1rem, 1.38vw, 1.28rem);
+  white-space: nowrap;
 }
-.profiles a + a::before {
+.profiles > * + *::before {
   content: "";
   width: 1px;
   height: 1em;
-  margin-left: 1vw;
-  margin-right: calc(1vw - 8px);
+  margin-left: min(.75vw, 16px);
+  margin-right: calc(min(.75vw, 16px) - 8px);
   background: #a6899d;
 }
 .profiles :is(img, svg) { width: 24px; height: 24px; }
+.discord { position: relative; }
+.discord-id {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .95rem;
+}
+.discord:is(:hover, :focus-visible, .copied) .discord-id { display: block; }
+.discord.copied .discord-id::before { content: "✓ "; color: var(--accent); }
+.copy-status { position: absolute; clip-path: inset(50%); }
 [data-theme="light"] .profiles img[src$="/github.svg"],
 [data-theme="light"] #open-search img { filter: brightness(.16); }
 .bio { margin-top: 13px; }
@@ -366,14 +383,20 @@ dialog input { width: 100%; border: 1px solid var(--line); padding: 10px; margin
 .results { max-height: 45vh; overflow-y: auto; }
 .results a:not([hidden]) { display: block; padding-block: 8px; }
 
+@media (max-width: 1240px) {
+  .profiles { justify-content: space-between; max-width: 540px; }
+  .profiles > * { gap: 5px; font-size: clamp(.82rem, 3.8vw, 1rem); }
+  .profiles > * + *::before { display: none; }
+}
+@media (max-width: 620px), (min-width: 861px) and (max-width: 1060px) {
+  .profiles > * { flex-direction: column; gap: 3px; }
+}
 @media (max-width: 1040px) {
   .topbar { padding-inline: 2.5vw; }
   .account-action { width: 4.75rem; }
   .journal { padding-inline: 3.5vw; }
   .tools { gap: 2px; }
   nav { gap: 18px; font-size: .93rem; }
-  .profiles a { gap: 5px; }
-  .profiles a + a::before { margin: 0 calc(.85vw - 5px) 0 .85vw; }
 }
 @media (max-width: 860px) {
   .topbar { position: static; flex-wrap: wrap; height: auto; padding: 10px 4vw 14px; gap: 10px; }
@@ -386,9 +409,6 @@ dialog input { width: 100%; border: 1px solid var(--line); padding: 10px; margin
   .journal { padding: 24px 5% 20px; }
   h1 { --name-size: clamp(3rem, 12vw, 4.6rem); }
   .hero p { margin: 6px 0 12px; font-size: clamp(1.05rem, 4.8vw, 1.4rem); }
-  .profiles { justify-content: space-between; max-width: 470px; }
-  .profiles a { font-size: clamp(.82rem, 3.8vw, 1.1rem); }
-  .profiles a + a::before { display: none; }
   .bio { margin-top: 9px; }
 }
 @media (max-width: 600px) {
@@ -397,7 +417,6 @@ dialog input { width: 100%; border: 1px solid var(--line); padding: 10px; margin
 }
 @media (max-width: 480px) {
   .lab { --y: 26%; }
-  .profiles a { flex-direction: column; gap: 3px; }
   .dates { font-size: .81rem; }
   .head { margin-left: 4px; font-size: .7rem; }
 }

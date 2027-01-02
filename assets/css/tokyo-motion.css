@@ -184,7 +184,7 @@
   dialog[open] { animation: reveal .2s ease-out; }
 
   .cv:is(:hover, :focus-visible, :active) .fold { transform-origin: bottom left; animation: fold 1.8s steps(6) infinite; }
-  .email:is(:hover, :focus-visible, :active) img { animation: inventory-lift 1.4s steps(3) infinite; }
+  :is(.email, .discord):is(:hover, :focus-visible, :active) img { animation: inventory-lift 1.4s steps(3) infinite; }
   .github:is(:hover, :focus-visible, :active) img { animation: tilt 1.8s steps(6) infinite; }
   .linkedin:is(:hover, :focus-visible, :active) img { animation: network 1.5s ease-out infinite; }
   .kaggle:is(:hover, :focus-visible, :active) img { animation: build 1.8s steps(7) infinite; }
